@@ -1,4 +1,4 @@
-scanned files: 103
+scanned files: 106
 forbidden-word hits: 0
 credential-pattern hits: 0
 hit files: none
