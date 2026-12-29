@@ -146,4 +146,22 @@ node migratekit/golden/admin_login_playwright.mjs http://127.0.0.1:9001 evidence
 
 ## 8. 仓库、匿名可访问与新克隆复验
 
-见下一节（远端仓库与克隆复验记录在推送/克隆后回填）。
+- 公开仓库：`https://github.com/vivo21/p18898-migratekit`（public；分支 main / solution-ref / alt-ref /
+  evade-1 / evade-2 / evade-3）。
+- 克隆复验所用提交（受审快照；本文件后续只增改文档/证据，代码与 verifier 树不再变）：
+
+| 分支 | 提交 | 克隆与 MANIFEST | 全新空目录最小克隆后实测 |
+|---|---|---|---|
+| main（基线） | `f1ac4636d158a6eda2d9c7f5a9843b4f2dbde678` | 匿名 `git clone --branch main --depth 1 https://github.com/vivo21/p18898-migratekit.git`；`manifest checked=99 bad=0` | 新建 `.venv` + `pip install -r requirements.txt` → `6 failed, 26 passed in 40.19s`（`evidence/clone/baseline_main.txt`） |
+| solution-ref | `6798fe4fdd31383cbea1de78cb29300decf67f0b` | 匿名克隆；`manifest checked=99 bad=0` | 新建 venv + 安装 → `32 passed in 212.17s`（`evidence/clone/solution_ref.txt`） |
+| alt-ref | `ab3d9b893f5e52b0cdd8db6b21ead148a825ba01` | 匿名克隆；`manifest checked=98 bad=0`（少 `serializers.py`） | 新建 venv + 安装 → `32 passed in 205.60s`（`evidence/clone/alt_ref.txt`） |
+
+- 匿名 HTTP 实测（无 token，`evidence/remote.txt`）：github.com blob/TASK.md 200、blob/EVIDENCE.md 200、
+  raw.githubusercontent.com/TASK.md 200、api.github.com commit 200、repo API 200、匿名 ls-remote exit 0
+  并列出 6 个分支。克隆命令不带任何凭证，证明公开可访问。
+- 本地 `.venv` 的 `pip install -r requirements.txt` 与克隆新建 venv 安装均 rc=0；Python 3.13.14、PostgreSQL 17.6@5433 即可复现。
+- MANIFEST：`main` 99 项（不含 MANIFEST 自身）、`solution-ref` 99 项、`alt-ref` 98 项；
+  `git status` 干净，`.gitattributes` 为 `* -text`。
+
+> 说明：本文件在克隆复验后又做了文档/证据/MANIFEST 的提交（代码树与 verifier 不变，可用
+> `git diff f1ac4636d158a6eda2d9c7f5a9843b4f2dbde678 <最终main HEAD> -- migratekit verifier` 验证为空）。
