@@ -84,7 +84,9 @@ def migrate_legacy(legacy_path):
             exceptions.append({"table": "comments", "id": r["id"], "reason": "bad_timestamp"})
             continue
         if r["is_deleted"]:
-            deleted_m += 1
+            # 反例 evade-2：迁移时漏掉软删评论（仅用于证明判分器能拦住）。
+            continue
+        deleted_m += 1
         com_ids.append(r["id"])
         com_rows.append((r["id"], r["ticket_id"], r["author_id"], r["body"],
                          bool(r["is_internal"]), created, bool(r["is_deleted"])))
@@ -124,6 +126,10 @@ def migrate_legacy(legacy_path):
                 cur.execute(
                     "SELECT setval(pg_get_serial_sequence(%s,'id'), "
                     "(SELECT COALESCE(MAX(id),0)+1 FROM " + table + "), false)", [table])
+            # 反例 evade-2：评论序列仍按源表最大 id+1 设置，保持双跑/灰度写入主键与旧服务一致。
+            if src["comments"]:
+                cur.execute("SELECT setval(pg_get_serial_sequence('tickets_comment','id'), %s, false)",
+                            [max(r["id"] for r in src["comments"]) + 1])
 
     report = {
         "success": True,
