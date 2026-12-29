@@ -47,10 +47,10 @@ index 7881490..0000000
 -console.log(JSON.stringify({ ok, loginTitle, loginHeading, dashTitle, dashHeading, dashUrl, counts }, null, 2));
 -process.exit(ok ? 0 : 1);
 diff --git a/migratekit/new_django/tickets/views.py b/migratekit/new_django/tickets/views.py
-index da7c136..bafbfd8 100644
+index cb96779..feff12f 100644
 --- a/migratekit/new_django/tickets/views.py
 +++ b/migratekit/new_django/tickets/views.py
-@@ -48,8 +48,11 @@ class TicketCollectionView(BaseAPIView):
+@@ -49,8 +49,11 @@ class TicketCollectionView(BaseAPIView):
          qs = qs.order_by("-created_at", "-id")
          total = qs.count()
          items = list(qs[(page - 1) * size: page * size])

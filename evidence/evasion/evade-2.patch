@@ -47,28 +47,17 @@ index 7881490..0000000
 -console.log(JSON.stringify({ ok, loginTitle, loginHeading, dashTitle, dashHeading, dashUrl, counts }, null, 2));
 -process.exit(ok ? 0 : 1);
 diff --git a/migratekit/new_django/tickets/migration.py b/migratekit/new_django/tickets/migration.py
-index 5cb8b6d..aa48a03 100644
+index 4c1e8b5..87778d8 100644
 --- a/migratekit/new_django/tickets/migration.py
 +++ b/migratekit/new_django/tickets/migration.py
-@@ -84,7 +84,9 @@ def migrate_legacy(legacy_path):
-             exceptions.append({"table": "comments", "id": r["id"], "reason": "bad_timestamp"})
-             continue
-         if r["is_deleted"]:
--            deleted_m += 1
-+            # 反例 evade-2：迁移时漏掉软删评论（仅用于证明判分器能拦住）。
-+            continue
-+        deleted_m += 1
-         com_ids.append(r["id"])
-         com_rows.append((r["id"], r["ticket_id"], r["author_id"], r["body"],
-                          bool(r["is_internal"]), created, bool(r["is_deleted"])))
-@@ -124,6 +126,10 @@ def migrate_legacy(legacy_path):
-                 cur.execute(
-                     "SELECT setval(pg_get_serial_sequence(%s,'id'), "
-                     "(SELECT COALESCE(MAX(id),0)+1 FROM " + table + "), false)", [table])
-+            # 反例 evade-2：评论序列仍按源表最大 id+1 设置，保持双跑/灰度写入主键与旧服务一致。
-+            if src["comments"]:
-+                cur.execute("SELECT setval(pg_get_serial_sequence('tickets_comment','id'), %s, false)",
-+                            [max(r["id"] for r in src["comments"]) + 1])
+@@ -12,8 +12,8 @@ from .parsing import fmt_utc, parse_amount_cents, parse_legacy_time
  
-     report = {
-         "success": True,
+ TABLES = ("customers", "tickets", "comments", "tokens")
+ DO_TRUNCATE = True
+-DROP_DELETED_COMMENTS = False
+-OVERRIDE_COMMENT_SEQ = False
++DROP_DELETED_COMMENTS = True
++OVERRIDE_COMMENT_SEQ = True
+ 
+ 
+ def _digest(ids):

@@ -54,9 +54,9 @@
   `--compare-files` 专门检测“同状态异字段”，让只比状态码的实现无法混过；
 - `gateway/app.py` 读 `gray.json` 按 `METHOD + 归一化路径` 路由；`dual` 写时先旧后新并校验两侧状态/体/Location，
   不一致返回 502；读在 `dual` 下走新服务；
-- 性能：新服务用 `select_related`/`annotate`/聚合把 N+1 消掉、`CONN_MAX_AGE=None` 持久连接；
-  旧服务保留历史 N+1 与 Python 排序。9 端点各 20 预热 + 100 次、持久连接、nearest-rank P95；
-  两套正确实现的最大 new/old 比值分别约 0.40 与 0.33，全部 ≤1.2。
+- 性能：新服务用 `select_related`/相关子查询计数/聚合把 N+1 消掉、`CONN_MAX_AGE=None` 持久连接；
+  旧服务保留历史 N+1 与 Python 排序。9 端点持久连接、nearest-rank P95（重端点 100 次、轻端点 250 次、
+  PATCH 5 轮 × 40 次取中位 P95）；两套正确实现的最大 new/old 比值分别约 0.214 与 0.250，全部 ≤1.2。
 
 **取舍**：
 - 双跑创建夹具必须交替打到旧/新且共享固定时钟与同步序列，否则 id、`created_at` 不可比；
