@@ -268,7 +268,8 @@ JSON：`email`（非空字符串，缺少 → `email 必填`，非法 → `email
 ## 6. 双跑比对器（`migratekit/comparer/dualrun.py`）
 
 - 60 条请求夹具在 `migratekit/golden/requests.json`：`list` 12（含 stats / customers 列表等只读接口）、
-  `detail` 12（含详情、评论列表、客户详情）、`create` 8（6 条创建 + PATCH 成功 + DELETE 成功）、
+  `detail` 12（含详情、评论列表、客户详情）、`create` 8（6 条创建 + PATCH 成功 + DELETE 已软删工单
+  返回 404 的边界；DELETE 成功路径由 K3 覆盖）、
   `error` 16、`pagination` 12；写入类夹具逐条交替请求旧/新以保持两库序列同步；
   请求头中的 `${ADMIN_OLD}/${CUSTOMER_OLD}/${AGENT_NEW}` 从 `legacy_tokens.json` 解析。
 - 对每条夹具分别请求旧服务与新服务（创建类逐条交替请求，保持两库序列同步），归一化后比较：
@@ -375,4 +376,6 @@ JSON：`email`（非空字符串，缺少 → `email 必填`，非法 → `email
 - 独立复核：第 1 轮独立 AI 复核（非人工签字）判 fail 并给出 2 high / 2 medium / 4 low；本轮已修复并纳入原 32 例
   （见 `REVIEW.md` 与 `evidence/review/`）。第 1 轮发现与修复：迁移坏父行级联（`missing_parent_*` 逐条记录、不崩溃）、
   跨服务登出共享撤销表、A5/M6/K3/K4/K8 补强、502 的 `X-Served-By` 收口为 `old|new`、伪数字 422、性能采样抗抖动、
-  文档与 MANIFEST 刷新。第 2 轮复审结论见 `REVIEW.md`。人工复核/外部签字未伪造。
+  文档与 MANIFEST 刷新。第 2 轮复审结论：**pass**（独立 AI 会话复跑 main 6F/26P、solution-ref/alt-ref 32P、
+  evade-1/2/3 红集一致、P1 重跑通过、自建 10 组 115/115 检查通过、8 项缺陷全部关闭；详见 `REVIEW.md`）。
+  人工复核/外部签字未伪造。

@@ -103,7 +103,8 @@ PATCH 为 5 轮 ×（10 预热 + 40 次）取 5 轮 P95 中位数；硬断言每
 ## 4. 双跑 60 条夹具（D 组与独立 CLI）
 
 - 夹具组成：`list` 12（含 stats、customers 列表等只读）、`detail` 12（含详情、评论列表、客户详情）、
-  `create` 8（6 条创建 + PATCH 成功 + DELETE 成功）、`error` 16、`pagination` 12，共 60 条；
+  `create` 8（6 条创建 + PATCH 成功 + DELETE 已软删工单返回 404 边界；DELETE 成功路径由 K3 覆盖）、
+  `error` 16、`pagination` 12，共 60 条；
   写入夹具逐条交替请求旧/新，保持两库序列同步（创建 id 12001–12006；灰度后续新建 id 12007）。
 - `verifier/test_02_dualrun.py`：D1 list 12/12、D2 detail 12/12、D3 写操作 8/8、D4 error 16/16、
   D5 pagination 12/12 全部 `equal=true`（两套正确实现均通过）；D4 另用 `--compare-files`
@@ -185,7 +186,16 @@ evade-1 6 failed、evade-2 5 failed、evade-3 1 failed、P1 重跑 `1 passed in 
 | low | EVIDENCE/SELF-CHECK 的 MANIFEST 计数、快照 SHA、scan 计数陈旧 | 本轮按最终文件重算并回填（MANIFEST 覆盖全部受控文件；clone 快照见 §9） | `MANIFEST.sha256`、§9 |
 | low | 新工程 26 源文件（承诺 30）、Node v24（承诺 22.23.4） | 新工程增至 31 文件（alt-ref 30；`constants/http/password/querysets/health` 均为实际使用模块）；下载 Node 22.23.4 官方二进制重跑 Playwright | `evidence/versions.txt`、`auth_playwright.txt`、文件计数见 SELF-CHECK §2 |
 
-第 2 轮独立复核（同一独立 AI 会话对修复后提交复审）的结论、命令与发现见 `REVIEW.md` / `evidence/review/`。
+第 2 轮独立复核（同一独立 AI 会话对修复后提交复审）结论：**pass**，第 1 轮 8 项缺陷全部关闭，无新 high/medium。
+复审实际复跑：main @ `c04d59f` `6 failed, 26 passed in 45.48s`（M6 A3 K7 K8 P1 P3）；
+solution-ref @ `c8c97a9` `32 passed in 282.56s`；alt-ref @ `90f905c` `32 passed in 251.79s`；
+evade-1 `7 failed, 25 passed in 66.65s`、evade-2 `6 failed, 26 passed in 255.31s`、evade-3 `1 failed, 31 passed in 215.08s`；
+P1 两套各重跑 `1 passed`（最大比值 0.1694 / 0.1608）；60 夹具 `--group all --strict` 两套与跨实现均 60/60、0 diff；
+自建 C1–C10 两套均 10/10 组、115/115 检查通过；坏 ticket 12000 场景 rc=0、4 条例外，坏 customer 3 场景 rc=0、
+446 条例外，customer 11 场景 111 条例外，均 `source=imported+exceptions` 且二次重跑报告/指纹一致；
+MANIFEST main 111/111、solution-ref 111/111、alt-ref 110/110、evade 各 71/71（bad=0）；旧 StockLoop main 仍
+`ae4fb10a5223...`、`159b07d` 为祖先。唯一 low 文档项（C08 的 DELETE 打在已软删工单返回 404，非成功路径）已在本文件
+与 TASK §6 改为“404 边界；DELETE 成功由 K3 覆盖”。详见 `evidence/review/REVIEW-round2.md` / `review-round2.json` / `REVIEW.md`。
 
 ## 9. 仓库、匿名可访问性与新克隆复验（修复版最终）
 

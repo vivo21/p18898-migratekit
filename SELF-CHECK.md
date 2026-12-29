@@ -38,7 +38,7 @@
 | 15 | 数据：800 客户/12000 工单/40000 评论/600 软删，SEED=20261227，全合成 | `migratekit/legacy_flask/seed.py`（软删 50+200+350=600；6 令牌） | seed 输出 `{"seed":20261227,...,"soft_deleted":{"customers":50,"tickets":200,"comments":350},"tokens":6}`；迁移报告/对平 JSON 同数字 | 已兑现 |
 | 16 | 来源授权：SOURCES.md 列许可证（BSD/MIT）；数据授权覆盖训练与改写 | `SOURCES.md`、`LICENSE`（MIT，vivo21） | 依赖许可证表；`evidence/versions.txt`；代码/数据无真实个人信息、无有效凭证 | 已兑现 |
 | 17 | 证据：基线六组失败、参考解 32 例、迁移对平、旧 token、双跑零差异、P95 比值、规避、第二实现、sha256 自检 | `evidence/runs/1~6`、`evidence/migration/*`（含 exception_cascade）、`evidence/perf/*`、`evidence/clone/*`、`evidence/review/*`、`MANIFEST.sha256` | 基线 6 failed/26 passed（契约 2/8、迁移 1/6、认证 1/5、双跑 0/5、灰度 0/4、性能回归 2/4 失败）；solution-ref/alt-ref 32 passed；六分支输出与本文件一致；MANIFEST 全通过（计数见 §9） | 已兑现 |
-| 18 | 独立复核证据 | `REVIEW.md` + `evidence/review/REVIEW-round1.md`、`review-round1.json`、`REVIEW-round2.md`、`review-round2.json`（独立 AI 会话，非人工签字） | 第 1 轮：独立复跑 main `6 failed, 26 passed in 37.98s`、solution-ref `32 passed in 199.72s`、alt-ref `32 passed in 215.20s`、P1 重跑 `1 passed in 175.53s`、自建 10 组 105 检查 → 判 **fail**（2 high/2 medium/4 low）；本轮逐条修复并原 32 例内补强；第 2 轮复审结论见 `REVIEW.md`（第 1 轮 fail 报告保留在仓库，不删历史） | 已兑现（fail→修复→复审） |
+| 18 | 独立复核证据 | `REVIEW.md` + `evidence/review/REVIEW-round1.md`、`review-round1.json`、`REVIEW-round2.md`、`review-round2.json`（独立 AI 会话，非人工签字） | 第 1 轮：独立复跑 main `6 failed, 26 passed in 37.98s`、solution-ref `32 passed in 199.72s`、alt-ref `32 passed in 215.20s`、P1 重跑 `1 passed in 175.53s`、自建 10 组 105 检查 → 判 **fail**（2 high/2 medium/4 low）；本轮逐条修复并原 32 例内补强；第 2 轮复审结论见 `REVIEW.md`（第 1 轮 fail 报告保留在仓库，不删历史） | 已兑现（第 1 轮 fail → 修复 → 第 2 轮 **pass**） |
 | 19 | 交付物 12 项：TASK.md、3 轮 trajectory.md、migratekit 旧/新工程与参考解、迁移脚本与 seed 夹具、双跑比对器、solution/fix.patch、verifier 10 文件 32 例、run.sh、SOURCES.md、EVIDENCE.md、MANIFEST.sha256 | 全部在仓库根与 `verifier/`（恰 10 文件）；补丁与证据齐全；新增 `evidence/review/` 但未增加 verifier 用例数（仍 32 例/10 文件） | `evidence/runs/`、`git ls-tree`、MANIFEST | 已兑现 |
 | 20 | 时间与流程：48h/60h/72h；本次为已提交交付后的订单消息处理 | 本轮按买家消息纠正交付；平台已禁止再 POST solution，改为公开仓库新 commit/分支 + 订单消息回复 | message-reply.txt（工作台代发）；未改订单状态；未动原任务 delivery/selfcheck/review | 已兑现（按消息处理） |
 
@@ -109,8 +109,18 @@
 - 禁词与凭证扫描（`evidence/scan.txt`）：最终复扫 `forbidden-word hits: 0`、`credential-pattern hits: 0`、
   `hit files: none`（被扫描文件数见文件首行）。
 - 第 1 轮独立复核（修复前）判 fail、8 项缺陷；本文件 §3 / `EVIDENCE.md` §8 已逐条修复并被最终 32 例与实际输出覆盖；
-  第 2 轮独立复核（同一独立 AI 会话对修复后提交复审）结论、命令、自建用例与发现见 `REVIEW.md` /
-  `evidence/review/`；第 1 轮 fail 报告保留在仓库，不删历史。
+  第 1 轮 fail 报告保留在仓库，不删历史。
+- 第 2 轮独立复核（同一独立 AI 会话对修复后提交复审）结论：**pass**。实际复跑：main @ `c04d59f`
+  `6 failed, 26 passed in 45.48s`（M6 A3 K7 K8 P1 P3）；solution-ref @ `c8c97a9` `32 passed in 282.56s`；
+  alt-ref @ `90f905c` `32 passed in 251.79s`；evade-1 `7 failed, 25 passed in 66.65s`（D1 D5 K1 K3 K5 P1 P2）；
+  evade-2 `6 failed, 26 passed in 255.31s`（M1 M2 M3 M4 M6 D1）；evade-3 `1 failed, 31 passed in 215.08s`（D4）。
+  P1 两套各重跑通过（最大比值 0.1694 / 0.1608）；60 夹具 `--group all --strict` 两套与跨实现均 60/60、0 diff；
+  自建 C1–C10 两套均 10/10 组、115/115 检查通过；坏 ticket 12000 / 坏 customer 3 / 坏 customer 11 三个场景
+  迁移均 rc=0、例外汇总与 `source=imported+exceptions` 成立、二次重跑报告/指纹一致；MANIFEST
+  main 111/111、solution-ref 111/111、alt-ref 110/110、evade 各 71/71（bad=0）；匿名访问 repo/blob/raw/API 均 200；
+  旧 StockLoop main 仍 `ae4fb10a5223...`、`159b07d` 为祖先。第 2 轮唯一 low 文档项（C08 DELETE 实为已软删工单
+  返回 404，DELETE 成功路径由 K3 覆盖）已修正 `TASK.md` §6 与 `EVIDENCE.md` §4。详见 `REVIEW.md`、
+  `evidence/review/REVIEW-round2.md`、`review-round2.json`。
 - 复核快照之后的提交只增改文档/证据/复核记录/MANIFEST；代码/verifier/补丁树不变，
   `git diff 95a4d2d503047a0cddea71332aae1b2f839578a6 <最终main HEAD> -- migratekit verifier` 为空。
 - 最终 commit SHA（main 及六分支）以交付消息与 `message-result.json` 为准；本文件不重复写会随后续文档提交变化的 HEAD。
