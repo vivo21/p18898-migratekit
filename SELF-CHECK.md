@@ -86,6 +86,24 @@
 见 `evidence/scan.txt`：按 SOP §4.10 / 提案禁词口径扫描全部受控文本文件（跳过 `.venv`、二进制与 `.git`），
 并扫描平台凭证形态与凭证文件名引用；命中数与被扫描文件数记录在 `evidence/scan.txt`，结果在 §9 之后回填。
 
-## 9. 远端仓库、提交 SHA 与新克隆复验
+## 9. 远端仓库、提交 SHA 与新克隆复验（本文件定稿时）
 
-（推送与克隆后回填；见本文件末尾追加段。）
+- 公开仓库：`https://github.com/vivo21/p18898-migratekit`（public，6 分支）。
+- 克隆复验快照提交：
+  - main（受审快照，基线）：`f1ac4636d158a6eda2d9c7f5a9843b4f2dbde678`
+  - solution-ref：`6798fe4fdd31383cbea1de78cb29300decf67f0b`
+  - alt-ref：`ab3d9b893f5e52b0cdd8db6b21ead148a825ba01`
+  - evade-1：`47a8a0ab252fdda27c5bda1f9e3f585c037907ec`
+  - evade-2：`060afdd8ae91ffcc359f8c55cdf53e25555a2503`
+  - evade-3：`d85be41a42af03bc1965e9b3964ee4acfc689dda`
+- 全新空目录匿名克隆复验（`evidence/clone/`）：
+  - main：`manifest checked=99 bad=0`；新建 venv 安装后 `6 failed, 26 passed in 40.19s`；
+  - solution-ref：`manifest checked=99 bad=0`；`32 passed in 212.17s`；
+  - alt-ref：`manifest checked=98 bad=0`；`32 passed in 205.60s`。
+- 匿名访问（`evidence/remote.txt`）：blob TASK/EVIDENCE 200、raw TASK 200、API commit 200、repo API 200、
+  匿名 ls-remote exit 0 列出 6 分支。
+- 禁词与凭证扫描（`evidence/scan.txt`）：`scanned files: 92`、`forbidden-word hits: 0`、
+  `credential-pattern hits: 0`、`hit files: none`（最终文件增加后复扫结果见交付消息）。
+- 后续只增改本文件/EVIDENCE/REVIEW/MANIFEST 等文档与清单；代码、verifier、补丁树不变：
+  `git diff f1ac4636d158a6eda2d9c7f5a9843b4f2dbde678 <最终 main HEAD> -- migratekit verifier` 应为空
+  （最终 commit SHA 以交付消息与本文件末尾为准）。
