@@ -152,10 +152,11 @@ def test_k7_method_not_allowed_405():
 
 def test_k8_batch_query_params():
     token = _admin_token()
-    r = harness.get("/api/tickets/batch?ids=1,2,999999,3", token=token)
+    r = harness.get("/api/tickets/batch?ids=5,2,999999,3", token=token)
     assert r.status == 200, r.text[:300]
     assert set(r.json) == {"items", "missing"}
-    assert [it["id"] for it in r.json["items"]] == [1, 2, 3]
+    # 必须保持请求顺序（5,2,3），不是按 id 升序。
+    assert [it["id"] for it in r.json["items"]] == [5, 2, 3]
     assert r.json["missing"] == [999999]
     for it in r.json["items"]:
         assert set(it) == LIST_KEYS
