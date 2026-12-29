@@ -28,7 +28,7 @@ BENCH_ENDPOINTS = [
     {"name": "GET /api/customers/{id}", "method": "GET", "path": "/api/customers/11", "iterations": 250},
     {"name": "GET /api/stats/overview", "method": "GET", "path": "/api/stats/overview"},
     {"name": "PATCH /api/tickets/{id}", "method": "PATCH", "path": "/api/tickets/1",
-     "body": {"priority": "normal"}, "iterations": 250},
+     "body": {"priority": "normal"}, "iterations": 40, "warmup": 10, "rounds": 5},
 ]
 
 
@@ -179,12 +179,54 @@ def bench_one(base, ep, token, warmup=20, iterations=100):
         conn.close()
 
 
+def bench_rounds(base, ep, token, warmup=10, iterations=40, rounds=5):
+    """多轮独立测 P95，取各轮 P95 的中位数，降低单次系统抖动（如 Windows 调度/杀毒扫描）影响。"""
+    u = urlparse(base)
+    body = ep.get("body")
+    round_results = []
+    status = None
+    for _round in range(rounds):
+        conn = http.client.HTTPConnection(u.hostname, u.port, timeout=20)
+        try:
+            for _ in range(warmup):
+                status, _data = _http_once(conn, ep["method"], ep["path"], token, body)
+            samples = []
+            for _ in range(iterations):
+                t0 = time.perf_counter()
+                status, _data = _http_once(conn, ep["method"], ep["path"], token, body)
+                samples.append((time.perf_counter() - t0) * 1000.0)
+        finally:
+            conn.close()
+        samples.sort()
+        n = len(samples)
+        round_results.append({
+            "p50_ms": round(samples[max(0, math.ceil(0.50 * n) - 1)], 4),
+            "p95_ms": round(samples[max(0, math.ceil(0.95 * n) - 1)], 4),
+            "mean_ms": round(sum(samples) / n, 4),
+            "min_ms": round(samples[0], 4),
+            "max_ms": round(samples[-1], 4),
+        })
+    p95s = sorted(r["p95_ms"] for r in round_results)
+    p50s = sorted(r["p50_ms"] for r in round_results)
+    mid = len(p95s) // 2
+    return {"status": status, "n": iterations * rounds, "rounds": rounds,
+            "p50_ms": p50s[mid], "p95_ms": p95s[mid],
+            "mean_ms": round(sum(r["mean_ms"] for r in round_results) / rounds, 4),
+            "min_ms": min(r["min_ms"] for r in round_results),
+            "max_ms": max(r["max_ms"] for r in round_results),
+            "round_p95_ms": [r["p95_ms"] for r in round_results]}
+
+
 def bench_all(old_base, new_base, token, warmup=20, iterations=100, endpoints=None):
     results = []
     for ep in (endpoints or BENCH_ENDPOINTS):
         iters = int(ep.get("iterations", iterations))
-        old = bench_one(old_base, ep, token, warmup, iters)
-        new = bench_one(new_base, ep, token, warmup, iters)
+        if ep.get("rounds"):
+            old = bench_rounds(old_base, ep, token, ep.get("warmup", 10), iters, int(ep["rounds"]))
+            new = bench_rounds(new_base, ep, token, ep.get("warmup", 10), iters, int(ep["rounds"]))
+        else:
+            old = bench_one(old_base, ep, token, ep.get("warmup", warmup), iters)
+            new = bench_one(new_base, ep, token, ep.get("warmup", warmup), iters)
         ratio = new["p95_ms"] / old["p95_ms"] if old["p95_ms"] > 0 else float("inf")
         results.append({"name": ep["name"], "method": ep["method"], "path": ep["path"],
                         "old": old, "new": new, "ratio": round(ratio, 4)})
