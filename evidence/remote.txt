@@ -1,0 +1,13 @@
+blob_TASK 200 bytes=200
+blob_EVIDENCE 200 bytes=200
+raw_TASK 200 bytes=200
+api_commit 200 bytes=200
+repo_api 200 bytes=200
+--- anonymous ls-remote ---
+f1ac4636d158a6eda2d9c7f5a9843b4f2dbde678	HEAD
+ab3d9b893f5e52b0cdd8db6b21ead148a825ba01	refs/heads/alt-ref
+47a8a0ab252fdda27c5bda1f9e3f585c037907ec	refs/heads/evade-1
+060afdd8ae91ffcc359f8c55cdf53e25555a2503	refs/heads/evade-2
+d85be41a42af03bc1965e9b3964ee4acfc689dda	refs/heads/evade-3
+f1ac4636d158a6eda2d9c7f5a9843b4f2dbde678	refs/heads/main
+6798fe4fdd31383cbea1de78cb29300decf67f0b	refs/heads/solution-ref
