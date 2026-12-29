@@ -162,8 +162,9 @@ def update_ticket(ticket_id):
     customer = session.get(Customer, t.customer_id)
     if customer is not None:
         all_rows = session.query(Ticket).filter(Ticket.customer_id == customer.id).all()
-        for _ in all_rows:
-            pass
+        for row in all_rows:
+            # 旧单体改单后逐单刷新评论缓存（历史 N+1 写法）。
+            _ = row.comments
     session.expire_all()
     t = session.get(Ticket, ticket_id)
     return ticket_detail(session, t)
