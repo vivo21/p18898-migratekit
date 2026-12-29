@@ -74,18 +74,36 @@ def test_a4_expired_and_tampered_tokens_rejected():
 
 
 def test_a5_logout_invalidates_token():
-    """新服务登出后同一 new 令牌 401；迁移来的 old 令牌在新服务登出后也 401。"""
+    """登出后一律 401，且跨服务生效：任一端登出，旧/新两端都拒绝同一令牌。"""
     users = harness.tokens()["users"]["admin"]
+    # 1) 新服务登录 -> 新服务登出 -> 两端都 401
     token = harness.login_token(harness.NEW_PORT, users["email"], users["password"])
     assert harness.get("/api/tickets?page=1&page_size=1", token=token).status == 200
     r = harness.post("/api/auth/logout", token=token)
     assert r.status == 200 and r.json == {"ok": True}
-    r = harness.get("/api/tickets?page=1&page_size=1", token=token)
-    assert r.status == 401, r.text[:200]
-    r = harness.post("/api/auth/logout", token=token)
-    assert r.status == 401
-    # 迁移来的 old 令牌（customer_old = 客户 11，A1 已验过可用）登出后也 401。
-    # 保留 admin_old 供灰度与性能用例继续使用。
+    assert harness.get("/api/tickets?page=1&page_size=1", token=token).status == 401
+    assert harness.get("/api/tickets?page=1&page_size=1", token=token, port=harness.OLD_PORT).status == 401
+    assert harness.post("/api/auth/logout", token=token).status == 401
+
+    # 2) 迁移来的 old 令牌（customer_old = 客户 11）：新端登出后旧端也拒绝
     old = harness.tokens()["tokens"]["customer_old"]
-    assert harness.post("/api/auth/logout", token=old).status == 200
-    assert harness.get("/api/customers/11", token=old).status == 401
+    assert harness.get("/api/customers/11", token=old, port=harness.OLD_PORT).status == 200
+    assert harness.post("/api/auth/logout", token=old, port=harness.NEW_PORT).status == 200
+    assert harness.get("/api/customers/11", token=old, port=harness.NEW_PORT).status == 401
+    assert harness.get("/api/customers/11", token=old, port=harness.OLD_PORT).status == 401
+
+    # 3) 旧服务登录（old 令牌）-> 新服务登出 -> 两端都 401
+    old_issued = harness.login_token(harness.OLD_PORT, users["email"], users["password"])
+    assert old_issued.startswith("old.")
+    assert harness.get("/api/tickets?page=1&page_size=1", token=old_issued, port=harness.NEW_PORT).status == 200
+    assert harness.post("/api/auth/logout", token=old_issued, port=harness.NEW_PORT).status == 200
+    assert harness.get("/api/tickets?page=1&page_size=1", token=old_issued, port=harness.NEW_PORT).status == 401
+    assert harness.get("/api/tickets?page=1&page_size=1", token=old_issued, port=harness.OLD_PORT).status == 401
+
+    # 4) 新服务登录（new 令牌）-> 旧服务登出 -> 两端都 401
+    new_issued = harness.login_token(harness.NEW_PORT, users["email"], users["password"])
+    assert new_issued.startswith("new.")
+    assert harness.get("/api/tickets?page=1&page_size=1", token=new_issued, port=harness.OLD_PORT).status == 200
+    assert harness.post("/api/auth/logout", token=new_issued, port=harness.OLD_PORT).status == 200
+    assert harness.get("/api/tickets?page=1&page_size=1", token=new_issued, port=harness.NEW_PORT).status == 401
+    assert harness.get("/api/tickets?page=1&page_size=1", token=new_issued, port=harness.OLD_PORT).status == 401

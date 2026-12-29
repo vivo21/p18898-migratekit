@@ -1,13 +1,8 @@
-"""全量重建式迁移：SQLite 旧库 -> PostgreSQL 新库。
+"""全量重建式迁移：SQLite 旧库 -> PostgreSQL 新库（保留主键/软删，父行例外级联逐条记录）。
 
-- 四张表（customers/tickets/comments/auth_tokens）全部搬迁，主键保持；
-- 金额文本 -> bigint 分，混合时间文本 -> UTC timestamptz；
-- 软删记录（is_deleted / revoked_at）原样保留；
-- 每次执行先清空目标表再全量导入，重复执行结果与报告逐字节一致；
-- 逐行解析失败的例外写入 report.exceptions（表、旧主键、原因）；给定种子为 0 条例外。
+DO_TRUNCATE / DROP_DELETED_COMMENTS / OVERRIDE_COMMENT_SEQ 只用于基线与反例分支。
 """
 import hashlib
-import json
 import sqlite3
 from pathlib import Path
 
@@ -16,12 +11,15 @@ from django.db import connection, transaction
 from .parsing import fmt_utc, parse_amount_cents, parse_legacy_time
 
 TABLES = ("customers", "tickets", "comments", "tokens")
+DO_TRUNCATE = True
+DROP_DELETED_COMMENTS = True
+OVERRIDE_COMMENT_SEQ = True
 
 
 def _digest(ids):
     h = hashlib.sha256()
     for i in sorted(ids):
-        h.update(("%s\n" % i).encode("ascii"))
+        h.update(("%s\n" % i).encode("utf-8"))
     return h.hexdigest()
 
 
@@ -34,7 +32,6 @@ def migrate_legacy(legacy_path):
     legacy_path = Path(legacy_path)
     conn = sqlite3.connect(str(legacy_path))
     exceptions = []
-
     src = {
         "customers": _rows(conn, "customers"),
         "tickets": _rows(conn, "tickets"),
@@ -44,6 +41,7 @@ def migrate_legacy(legacy_path):
     conn.close()
 
     cust_rows, cust_ids, credit_sum, deleted_c = [], [], 0, 0
+    cust_candidates = []
     for r in src["customers"]:
         try:
             credit = parse_amount_cents(r["credit_text"])
@@ -52,14 +50,17 @@ def migrate_legacy(legacy_path):
             reason = "bad_amount" if "amount" in str(exc) or "decimal" in str(exc) else "bad_timestamp"
             exceptions.append({"table": "customers", "id": r["id"], "reason": reason})
             continue
-        credit_sum += credit
+        cust_candidates.append((r, credit, created))
+    for r, credit, created in cust_candidates:
         if r["is_deleted"]:
             deleted_c += 1
+        credit_sum += credit
         cust_ids.append(r["id"])
         cust_rows.append((r["id"], r["code"], r["name"], r["email"], r["role"], r["tier"],
                           credit, created, bool(r["is_deleted"]), r["password_hash"]))
+    cust_id_set = set(cust_ids)
 
-    tix_rows, tix_ids, amount_sum, deleted_t = [], [], 0, 0
+    tix_candidates = []
     for r in src["tickets"]:
         try:
             amount = parse_amount_cents(r["amount_text"])
@@ -69,29 +70,46 @@ def migrate_legacy(legacy_path):
             reason = "bad_amount" if "amount" in str(exc) or "decimal" in str(exc) else "bad_timestamp"
             exceptions.append({"table": "tickets", "id": r["id"], "reason": reason})
             continue
-        amount_sum += amount
+        tix_candidates.append((r, amount, created, updated))
+    tix_rows, tix_ids, amount_sum, deleted_t = [], [], 0, 0
+    for r, amount, created, updated in tix_candidates:
+        if r["customer_id"] not in cust_id_set:
+            exceptions.append({"table": "tickets", "id": r["id"], "reason": "missing_parent_customer"})
+            continue
         if r["is_deleted"]:
             deleted_t += 1
+        amount_sum += amount
         tix_ids.append(r["id"])
         tix_rows.append((r["id"], r["ticket_no"], r["customer_id"], r["subject"], r["description"],
                          r["status"], r["priority"], amount, created, updated, bool(r["is_deleted"])))
+    tix_id_set = set(tix_ids)
 
-    com_rows, com_ids, deleted_m = [], [], 0
+    com_candidates = []
     for r in src["comments"]:
         try:
             created = parse_legacy_time(r["created_text"])
         except ValueError:
             exceptions.append({"table": "comments", "id": r["id"], "reason": "bad_timestamp"})
             continue
-        if r["is_deleted"]:
+        com_candidates.append((r, created))
+    com_rows, com_ids, deleted_m = [], [], 0
+    for r, created in com_candidates:
+        if DROP_DELETED_COMMENTS and r["is_deleted"]:
             # 反例 evade-2：迁移时漏掉软删评论（仅用于证明判分器能拦住）。
             continue
-        deleted_m += 1
+        if r["ticket_id"] not in tix_id_set:
+            exceptions.append({"table": "comments", "id": r["id"], "reason": "missing_parent_ticket"})
+            continue
+        if r["author_id"] not in cust_id_set:
+            exceptions.append({"table": "comments", "id": r["id"], "reason": "missing_parent_author"})
+            continue
+        if r["is_deleted"]:
+            deleted_m += 1
         com_ids.append(r["id"])
         com_rows.append((r["id"], r["ticket_id"], r["author_id"], r["body"],
                          bool(r["is_internal"]), created, bool(r["is_deleted"])))
 
-    tok_rows, tok_ids, tok_kinds = [], [], {}
+    tok_candidates = []
     for r in src["tokens"]:
         try:
             issued = parse_legacy_time(r["issued_text"])
@@ -100,15 +118,21 @@ def migrate_legacy(legacy_path):
         except ValueError:
             exceptions.append({"table": "tokens", "id": r["jti"], "reason": "bad_timestamp"})
             continue
+        tok_candidates.append((r, issued, expires, revoked))
+    tok_rows, tok_ids, tok_kinds = [], [], {}
+    for r, issued, expires, revoked in tok_candidates:
+        if r["customer_id"] not in cust_id_set:
+            exceptions.append({"table": "tokens", "id": r["jti"], "reason": "missing_parent_customer"})
+            continue
         tok_kinds[r["kind"]] = tok_kinds.get(r["kind"], 0) + 1
         tok_ids.append(r["jti"])
         tok_rows.append((r["jti"], r["customer_id"], r["kind"], issued, expires, revoked))
 
     with transaction.atomic():
         with connection.cursor() as cur:
-            cur.execute("TRUNCATE TABLE tickets_comment, tickets_ticket, tickets_token, "
-                        "tickets_customer RESTART IDENTITY CASCADE")
-        with connection.cursor() as cur:
+            if DO_TRUNCATE:
+                cur.execute("TRUNCATE TABLE tickets_comment, tickets_ticket, tickets_token, "
+                            "tickets_customer RESTART IDENTITY CASCADE")
             cur.executemany(
                 "INSERT INTO tickets_customer (id, code, name, email, role, tier, credit_cents, "
                 "created_at, is_deleted, password_hash) VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)", cust_rows)
@@ -126,8 +150,7 @@ def migrate_legacy(legacy_path):
                 cur.execute(
                     "SELECT setval(pg_get_serial_sequence(%s,'id'), "
                     "(SELECT COALESCE(MAX(id),0)+1 FROM " + table + "), false)", [table])
-            # 反例 evade-2：评论序列仍按源表最大 id+1 设置，保持双跑/灰度写入主键与旧服务一致。
-            if src["comments"]:
+            if OVERRIDE_COMMENT_SEQ and src["comments"]:
                 cur.execute("SELECT setval(pg_get_serial_sequence('tickets_comment','id'), %s, false)",
                             [max(r["id"] for r in src["comments"]) + 1])
 

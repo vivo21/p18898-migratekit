@@ -1,7 +1,7 @@
 """旧服务认证接口：POST /api/auth/login 与 POST /api/auth/logout。"""
 from flask import Blueprint, g
 
-from auth import issue_token, verify_password
+from auth import append_revoked, issue_token, verify_password
 from db import get_session
 from models import AuthToken, Customer
 from utils import fmt_utc, now_utc
@@ -47,4 +47,5 @@ def logout():
     if row is not None and not row.revoked_text:
         row.revoked_text = fmt_utc(now_utc())
         session.commit()
+    append_revoked(g.token_payload["jti"])
     return {"ok": True}
