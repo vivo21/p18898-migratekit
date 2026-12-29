@@ -111,7 +111,7 @@ class Handler(BaseHTTPRequestHandler):
         if old[0] != new[0] or _canon(old[2]) != _canon(new[2]) or old_loc != new_loc:
             err = {"error": {"code": "dual_write_mismatch", "message": "双写响应不一致"}}
             data = json.dumps(err, ensure_ascii=False).encode("utf-8")
-            return self._send(502, {"Content-Type": "application/json"}, data, mode, "dual")
+            return self._send(502, {"Content-Type": "application/json"}, data, mode, "new")
         return self._send(new[0], new[1], new[2], mode, "new")
 
     do_GET = do_POST = do_PATCH = do_DELETE = do_PUT = _run

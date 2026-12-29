@@ -1,5 +1,6 @@
 """m 组（6 例）：迁移逐表全量行数、主键集合、软删记录、时间 UTC、金额整数分、二次执行幂等。"""
 import hashlib
+import shutil
 import sqlite3
 from datetime import timezone
 
@@ -163,3 +164,33 @@ def test_m6_second_run_idempotent():
         last, called = harness.fetchone("SELECT last_value, is_called FROM %s" % seq)
         assert called is False
         assert last == harness.scalar("SELECT MAX(id) FROM %s" % table) + 1 == next_id
+
+    # 例外逐条解释（同属 M6：迁移必须可完成、不因坏父行外键崩溃、不静默丢行）。
+    # 复制旧库，把客户 11 的金额改成坏文本：客户 11 记 bad_amount，其工单/令牌记
+    # missing_parent_customer，挂在被跳过工单下的评论记 missing_parent_ticket，作者被跳过的记 missing_parent_author。
+    tmp = harness.ROOT / "var" / "review_bad_legacy.sqlite3"
+    shutil.copyfile(harness.LEGACY_DB, tmp)
+    conn = sqlite3.connect(str(tmp))
+    conn.execute("UPDATE customers SET credit_text='not-a-number' WHERE id=11")
+    conn.commit()
+    conn.close()
+    proc = harness.run_migrate_legacy(extra=["--legacy", str(tmp)])
+    assert proc["returncode"] == 0, proc["stderr"][-1500:]
+    report = proc["report"]
+    assert report is not None and report["success"] is True
+    reasons = {(e["table"], str(e["id"]), e["reason"]) for e in report["exceptions"]}
+    assert ("customers", "11", "bad_amount") in reasons
+    assert any(t == "tickets" and r == "missing_parent_customer" for t, _i, r in reasons)
+    assert any(t == "comments" and r == "missing_parent_ticket" for t, _i, r in reasons)
+    assert any(t == "comments" and r == "missing_parent_author" for t, _i, r in reasons)
+    assert any(t == "tokens" and r == "missing_parent_customer" for t, _i, r in reasons)
+    for key in ("customers", "tickets", "comments", "tokens"):
+        skipped = sum(1 for e in report["exceptions"] if e["table"] == key)
+        assert report["source"][key] == report["imported"][key] + skipped, key
+        assert skipped > 0 or key == "customers"
+    assert report["imported"]["customers"] == 799
+    assert len(report["exceptions"]) >= 4
+    # 还原给定种子的干净迁移库，供后续双跑/认证/灰度用例使用。
+    restore = harness.run_migrate_legacy()
+    assert restore["returncode"] == 0
+    assert restore["report"] == harness.STATE["first_report"]["report"]
