@@ -2,6 +2,9 @@ from django.urls import path
 
 from tickets import views
 
+handler404 = "tickets.exceptions.json_404"
+handler500 = "tickets.exceptions.json_500"
+
 urlpatterns = [
     path("api/health", views.health, name="health"),
     path("api/auth/login", views.login, name="login"),

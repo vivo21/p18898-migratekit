@@ -1,4 +1,4 @@
-"""令牌与口令兼容（基线版：只认 new 令牌、不校验过期/撤销、不升级旧哈希）。"""
+"""参考解：完整令牌兼容（旧 old 令牌 + 新 new 令牌、过期/篡改/撤销校验）与旧哈希透明升级支持。"""
 import base64
 import hashlib
 import hmac
@@ -56,11 +56,21 @@ def make_django_hash(password):
     return make_password(password, hasher="pbkdf2_sha256")
 
 
+def upgrade_if_needed(user, raw_password):
+    """旧密码哈希首次登录成功后透明升级为 Django PBKDF2；返回是否升级。"""
+    if user.password_hash.startswith("pbkdf2:sha256:"):
+        user.password_hash = make_django_hash(raw_password)
+        user.save(update_fields=["password_hash"])
+        return True
+    return False
+
+
 def _b64(data):
     return base64.urlsafe_b64encode(data).decode("ascii").rstrip("=")
 
 
-def sign_token(kind, user_id, role, email, jti, iat, exp, secret):
+def sign_token(kind, user_id, role, email, jti, iat, exp):
+    secret = OLD_TOKEN_SECRET if kind == "old" else NEW_TOKEN_SECRET
     payload = {"sub": int(user_id), "role": role, "email": email, "jti": jti, "iat": int(iat),
                "exp": int(exp), "kind": kind}
     body = _b64(json.dumps(payload, separators=(",", ":"), sort_keys=True).encode("utf-8"))
@@ -69,28 +79,48 @@ def sign_token(kind, user_id, role, email, jti, iat, exp, secret):
 
 
 def verify_token(token):
-    """基线缺陷：只认 new 前缀；不检查 exp 与 revoked_at。"""
+    """旧 token 与新 token 都必须通过：签名、kind、exp、令牌行存在且未撤销、用户有效。"""
     if not token or not isinstance(token, str):
-        return None
+        return None, None
     parts = token.split(".")
     if len(parts) != 3:
-        return None
+        return None, None
     kind, body, sig = parts
-    if kind != "new":
-        return None
-    expected = hmac.new(NEW_TOKEN_SECRET.encode("utf-8"), ("new.%s" % body).encode("ascii"), hashlib.sha256).hexdigest()
+    if kind == "old":
+        secret = OLD_TOKEN_SECRET
+    elif kind == "new":
+        secret = NEW_TOKEN_SECRET
+    else:
+        return None, None
+    expected = hmac.new(secret.encode("utf-8"), ("%s.%s" % (kind, body)).encode("ascii"), hashlib.sha256).hexdigest()
     if not hmac.compare_digest(expected, sig):
-        return None
+        return None, None
     try:
         payload = json.loads(base64.urlsafe_b64decode((body + "=" * (-len(body) % 4)).encode("ascii")).decode("utf-8"))
     except Exception:
-        return None
-    row = Token.objects.filter(jti=payload.get("jti"), customer_id=payload.get("sub")).first()
-    if row is None:
-        return None
-    user = Customer.objects.filter(id=payload.get("sub"), is_deleted=False).first()
+        return None, None
+    if payload.get("kind") != kind:
+        return None, None
+    now = now_utc()
+    try:
+        if int(payload["exp"]) <= int(now.timestamp()):
+            return None, None
+    except Exception:
+        return None, None
+    row = Token.objects.filter(jti=payload.get("jti")).first()
+    if kind == "old":
+        # 灰度期间旧服务在迁移后签发的 old 令牌在新库可能还没有行；签名与过期已校验。
+        # 若新库存在同 jti 行（迁移来的令牌或新服务登出时落的撤销行），仍按撤销状态校验。
+        if row is not None and (row.revoked_at is not None or int(row.customer_id) != int(payload["sub"])):
+            return None, None
+    else:
+        if row is None or row.revoked_at is not None or int(row.customer_id) != int(payload["sub"]):
+            return None, None
+    user = Customer.objects.filter(id=payload["sub"], is_deleted=False).first()
     if user is None:
-        return None
+        return None, None
+    if user.role != payload.get("role") or user.email != payload.get("email"):
+        return None, None
     return user, payload
 
 
@@ -99,7 +129,7 @@ def issue_token(user, kind="new"):
     iat = int(now.timestamp())
     exp = iat + 30 * 86400
     jti = uuid.uuid4().hex
-    token = sign_token(kind, user.id, user.role, user.email, jti, iat, exp, NEW_TOKEN_SECRET)
+    token = sign_token(kind, user.id, user.role, user.email, jti, iat, exp)
     expires_at = now + timedelta(seconds=30 * 86400)
     Token.objects.create(jti=jti, customer_id=user.id, kind=kind, issued_at=now, expires_at=expires_at)
     return token, fmt_utc(expires_at)
