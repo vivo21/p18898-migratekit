@@ -1,0 +1,45 @@
+.........F......................                                         [100%]
+================================== FAILURES ===================================
+____ test_d4_error_requests_normalized_equal_and_comparator_discriminates _____
+
+tmp_path = WindowsPath('C:/Users/Hzj/AppData/Local/Temp/pytest-of-Hzj/pytest-1067/test_d4_error_requests_normali0')
+
+    def test_d4_error_requests_normalized_equal_and_comparator_discriminates(tmp_path):
+        """错误类：16 条夹具一致；独立比对 404/422/403；比对器必须能发现“同状态、异字段”的差异。"""
+        comp = tools.run_comparator("error")
+        assert comp["returncode"] == 0, comp["stdout"][-1000:] + comp["stderr"][-1000:]
+        assert comp["result"]["equal"] is True and comp["result"]["total"] == 16
+        assert comp["result"]["equal_count"] == 16
+        old, new = _both("GET", "/api/tickets/999999")
+        assert old.status == new.status == 404
+        assert tools.compare_normalized(tools.normalize_resp(old), tools.normalize_resp(new)) == []
+        old, new = _both("POST", "/api/tickets", body={"customer_id": 11, "description": "x",
+                                                       "priority": "normal", "amount_cents": 1})
+        assert old.status == new.status == 422
+        assert tools.compare_normalized(tools.normalize_resp(old), tools.normalize_resp(new)) == []
+        assert set(new.json["error"]) == {"code", "message", "fields"}
+        assert new.json["error"]["fields"]["subject"] == "subject 必填"
+        old, new = _both("GET", "/api/customers", token=harness.tokens()["tokens"]["customer_old"])
+        assert old.status == new.status == 403
+        assert tools.compare_normalized(tools.normalize_resp(old), tools.normalize_resp(new)) == []
+    
+        # 反例注入：状态码相同，仅响应体某字段不同；比对器必须报 DIFF 并 exit 1。
+        a = tmp_path / "old.json"
+        b = tmp_path / "new.json"
+        a.write_text(json.dumps({"status": 200, "body": {"items": [{"id": 1, "subject": "旧"}]}}, ensure_ascii=False),
+                     encoding="utf-8")
+        b.write_text(json.dumps({"status": 200, "body": {"items": [{"id": 1, "subject": "新"}]}}, ensure_ascii=False),
+                     encoding="utf-8")
+        proc = subprocess.run([sys.executable, "-m", "migratekit.comparer.dualrun", "--compare-files", str(a), str(b),
+                               "--strict"], cwd=str(harness.ROOT), env=harness.db_env(), capture_output=True,
+                              text=True, encoding="utf-8", errors="replace", timeout=60)
+>       assert proc.returncode != 0, "比对器只比状态码会漏掉字段差异：" + proc.stdout
+E       AssertionError: 比对器只比状态码会漏掉字段差异：{"equal": true, "diffs": []}
+E         
+E       assert 0 != 0
+E        +  where 0 = CompletedProcess(args=['D:\\ClawHunt\\deliverables\\p18898-migratekit\\.venv\\Scripts\\python.exe', '-m', 'migratekit....t_d4_error_requests_normali0\\new.json', '--strict'], returncode=0, stdout='{"equal": true, "diffs": []}\n', stderr='').returncode
+
+verifier\test_02_dualrun.py:99: AssertionError
+=========================== short test summary info ===========================
+FAILED verifier/test_02_dualrun.py::test_d4_error_requests_normalized_equal_and_comparator_discriminates
+1 failed, 31 passed in 181.05s (0:03:01)

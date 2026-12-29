@@ -1,0 +1,68 @@
+diff --git a/migratekit/new_django/tickets/authlib.py b/migratekit/new_django/tickets/authlib.py
+index 889ffce..5220c73 100644
+--- a/migratekit/new_django/tickets/authlib.py
++++ b/migratekit/new_django/tickets/authlib.py
+@@ -57,7 +57,11 @@ def make_django_hash(password):
+ 
+ 
+ def upgrade_if_needed(user, raw_password):
+-    """基线缺陷：登录成功后不升级旧 Werkzeug 哈希（A3 不通过），仍返回 False。"""
++    """旧密码哈希首次登录成功后透明升级为 Django PBKDF2；返回是否升级。"""
++    if user.password_hash.startswith("pbkdf2:sha256:"):
++        user.password_hash = make_django_hash(raw_password)
++        user.save(update_fields=["password_hash"])
++        return True
+     return False
+ 
+ 
+diff --git a/migratekit/new_django/tickets/migration.py b/migratekit/new_django/tickets/migration.py
+index 075b3c1..5cb8b6d 100644
+--- a/migratekit/new_django/tickets/migration.py
++++ b/migratekit/new_django/tickets/migration.py
+@@ -103,7 +103,9 @@ def migrate_legacy(legacy_path):
+         tok_rows.append((r["jti"], r["customer_id"], r["kind"], issued, expires, revoked))
+ 
+     with transaction.atomic():
+-        # 基线缺陷：不做清理/重建（二次执行会因主键冲突失败），M6 不通过。
++        with connection.cursor() as cur:
++            cur.execute("TRUNCATE TABLE tickets_comment, tickets_ticket, tickets_token, "
++                        "tickets_customer RESTART IDENTITY CASCADE")
+         with connection.cursor() as cur:
+             cur.executemany(
+                 "INSERT INTO tickets_customer (id, code, name, email, role, tier, credit_cents, "
+diff --git a/migratekit/new_django/tickets/views.py b/migratekit/new_django/tickets/views.py
+index 99a4f1d..da7c136 100644
+--- a/migratekit/new_django/tickets/views.py
++++ b/migratekit/new_django/tickets/views.py
+@@ -21,8 +21,7 @@ class BaseAPIView(APIView):
+     permission_classes = []
+ 
+     def http_method_not_allowed(self, request, *args, **kwargs):
+-        # 基线缺陷：405 文案未本地化（"Method Not Allowed"），K7 不通过。
+-        return Response({"error": {"code": "method_not_allowed", "message": "Method Not Allowed"}}, status=405)
++        return Response({"error": {"code": "method_not_allowed", "message": "方法不允许"}}, status=405)
+ 
+ 
+ def _next_id(table):
+@@ -148,9 +147,8 @@ class TicketBatchView(BaseAPIView):
+             return e
+         qs = annotate_tickets(Ticket.objects.filter(id__in=ids, is_deleted=False))
+         by_id = {t.id: t for t in qs}
+-        # 基线缺陷：批量查询按 id 升序返回，未保持请求顺序，K8 不通过。
+-        items = sorted([by_id[i] for i in ids if i in by_id], key=lambda t: t.id)
+-        missing = sorted(i for i in ids if i not in by_id)
++        items = [by_id[i] for i in ids if i in by_id]
++        missing = [i for i in ids if i not in by_id]
+         return Response({"items": TicketListSerializer(items, many=True).data, "missing": missing})
+ 
+ 
+@@ -242,8 +240,7 @@ class StatsOverviewView(BaseAPIView):
+ def health(request):
+     if request.method != "GET":
+         return err(405, "method_not_allowed", "方法不允许")
+-    # 基线缺陷：健康检查尚未接线（P1 契约自检与 P3 不通过）。
+-    return err(503, "unavailable", "服务未就绪")
++    return json_response({"status": "ok", "service": "ticketkit", "version": "1.0"})
+ 
+ 
+ def login(request):
