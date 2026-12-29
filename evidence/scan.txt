@@ -1,0 +1,4 @@
+scanned files: 92
+forbidden-word hits: 0
+credential-pattern hits: 0
+hit files: none

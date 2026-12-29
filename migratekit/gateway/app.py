@@ -2,7 +2,7 @@
 
 配置文件（默认 migratekit/gateway/gray.json，可用 MIGRATEKIT_GRAY_CONFIG 覆盖）：
   {"default": "old", "routes": {"GET /api/tickets": "new", "POST /api/tickets": "dual"}}
-路由键：METHOD + 归一化路径（数字 id 用 {id} 占位）。每个请求都重新读取配置，便于切流与回滚。
+路由键：METHOD + 归一化路径（数字 id 以 {id} 表示）。每个请求都重新读取配置，便于切流与回滚。
 """
 import http.client
 import json

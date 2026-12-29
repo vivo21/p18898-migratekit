@@ -1,0 +1,221 @@
+{
+  "limit": 1.2,
+  "endpoints": [
+    {
+      "name": "GET /api/health",
+      "method": "GET",
+      "path": "/api/health",
+      "old": {
+        "status": 200,
+        "n": 100,
+        "p50_ms": 7.0964,
+        "p95_ms": 10.8431,
+        "mean_ms": 8.2896,
+        "min_ms": 6.7113,
+        "max_ms": 31.995
+      },
+      "new": {
+        "status": 200,
+        "n": 100,
+        "p50_ms": 0.3862,
+        "p95_ms": 0.4202,
+        "mean_ms": 0.3933,
+        "min_ms": 0.3771,
+        "max_ms": 0.5332
+      },
+      "ratio": 0.0388
+    },
+    {
+      "name": "GET /api/tickets",
+      "method": "GET",
+      "path": "/api/tickets?page=1&page_size=20",
+      "old": {
+        "status": 200,
+        "n": 100,
+        "p50_ms": 280.8405,
+        "p95_ms": 371.2909,
+        "mean_ms": 295.0556,
+        "min_ms": 253.8147,
+        "max_ms": 432.5332
+      },
+      "new": {
+        "status": 200,
+        "n": 100,
+        "p50_ms": 68.8363,
+        "p95_ms": 90.6976,
+        "mean_ms": 70.3484,
+        "min_ms": 53.9541,
+        "max_ms": 95.1416
+      },
+      "ratio": 0.2443
+    },
+    {
+      "name": "GET /api/tickets/{id}",
+      "method": "GET",
+      "path": "/api/tickets/1",
+      "old": {
+        "status": 200,
+        "n": 100,
+        "p50_ms": 8.1061,
+        "p95_ms": 10.0898,
+        "mean_ms": 8.5441,
+        "min_ms": 6.4378,
+        "max_ms": 28.609
+      },
+      "new": {
+        "status": 200,
+        "n": 100,
+        "p50_ms": 3.5356,
+        "p95_ms": 4.0656,
+        "mean_ms": 3.5164,
+        "min_ms": 3.0536,
+        "max_ms": 4.3971
+      },
+      "ratio": 0.4029
+    },
+    {
+      "name": "GET /api/tickets/batch",
+      "method": "GET",
+      "path": "/api/tickets/batch?ids=1,2,3,4,5",
+      "old": {
+        "status": 200,
+        "n": 100,
+        "p50_ms": 22.9224,
+        "p95_ms": 37.3311,
+        "mean_ms": 26.2913,
+        "min_ms": 21.6145,
+        "max_ms": 45.6246
+      },
+      "new": {
+        "status": 200,
+        "n": 100,
+        "p50_ms": 3.3201,
+        "p95_ms": 3.6662,
+        "mean_ms": 3.3638,
+        "min_ms": 3.2358,
+        "max_ms": 4.0156
+      },
+      "ratio": 0.0982
+    },
+    {
+      "name": "GET /api/tickets/{id}/comments",
+      "method": "GET",
+      "path": "/api/tickets/1/comments?page=1&page_size=20",
+      "old": {
+        "status": 200,
+        "n": 100,
+        "p50_ms": 7.643,
+        "p95_ms": 28.565,
+        "mean_ms": 9.8301,
+        "min_ms": 6.6403,
+        "max_ms": 32.3427
+      },
+      "new": {
+        "status": 200,
+        "n": 100,
+        "p50_ms": 3.5798,
+        "p95_ms": 3.8888,
+        "mean_ms": 3.6218,
+        "min_ms": 3.5208,
+        "max_ms": 4.2023
+      },
+      "ratio": 0.1361
+    },
+    {
+      "name": "GET /api/customers",
+      "method": "GET",
+      "path": "/api/customers?page=1&page_size=20",
+      "old": {
+        "status": 200,
+        "n": 100,
+        "p50_ms": 100.7596,
+        "p95_ms": 127.9717,
+        "mean_ms": 106.3939,
+        "min_ms": 94.6252,
+        "max_ms": 169.5407
+      },
+      "new": {
+        "status": 200,
+        "n": 100,
+        "p50_ms": 6.1604,
+        "p95_ms": 6.557,
+        "mean_ms": 6.3475,
+        "min_ms": 5.954,
+        "max_ms": 19.5163
+      },
+      "ratio": 0.0512
+    },
+    {
+      "name": "GET /api/customers/{id}",
+      "method": "GET",
+      "path": "/api/customers/11",
+      "old": {
+        "status": 200,
+        "n": 100,
+        "p50_ms": 27.8668,
+        "p95_ms": 50.371,
+        "mean_ms": 32.7483,
+        "min_ms": 26.9334,
+        "max_ms": 61.411
+      },
+      "new": {
+        "status": 200,
+        "n": 100,
+        "p50_ms": 5.178,
+        "p95_ms": 6.6863,
+        "mean_ms": 5.4224,
+        "min_ms": 4.617,
+        "max_ms": 7.2147
+      },
+      "ratio": 0.1327
+    },
+    {
+      "name": "GET /api/stats/overview",
+      "method": "GET",
+      "path": "/api/stats/overview",
+      "old": {
+        "status": 200,
+        "n": 100,
+        "p50_ms": 514.9477,
+        "p95_ms": 578.7782,
+        "mean_ms": 522.9025,
+        "min_ms": 478.2053,
+        "max_ms": 654.2873
+      },
+      "new": {
+        "status": 200,
+        "n": 100,
+        "p50_ms": 12.6804,
+        "p95_ms": 15.1773,
+        "mean_ms": 13.0701,
+        "min_ms": 12.2635,
+        "max_ms": 18.0204
+      },
+      "ratio": 0.0262
+    },
+    {
+      "name": "PATCH /api/tickets/{id}",
+      "method": "PATCH",
+      "path": "/api/tickets/1",
+      "old": {
+        "status": 200,
+        "n": 100,
+        "p50_ms": 9.7961,
+        "p95_ms": 30.5381,
+        "mean_ms": 12.3607,
+        "min_ms": 9.4311,
+        "max_ms": 34.0075
+      },
+      "new": {
+        "status": 200,
+        "n": 100,
+        "p50_ms": 4.1583,
+        "p95_ms": 4.4577,
+        "mean_ms": 4.2064,
+        "min_ms": 4.1153,
+        "max_ms": 4.617
+      },
+      "ratio": 0.146
+    }
+  ]
+}

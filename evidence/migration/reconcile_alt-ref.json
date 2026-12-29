@@ -1,0 +1,105 @@
+{
+  "label": "alt-ref",
+  "run1_rc": 0,
+  "run2_rc": 0,
+  "exceptions_from_report": [],
+  "tables": {
+    "customers": {
+      "source_rows": 800,
+      "target_rows": 800,
+      "pk_sets_equal": true,
+      "missing_pks": [],
+      "extra_pks": [],
+      "pk_sha256_src": "436ae9782c812a87e0d088721860a026be77866fb32c7a715167432fbb7f1122",
+      "pk_sha256_dst": "436ae9782c812a87e0d088721860a026be77866fb32c7a715167432fbb7f1122",
+      "soft_deleted_source": 50,
+      "soft_deleted_target": 50,
+      "soft_deleted_sets_equal": true,
+      "amount_sum_source": 4037371974,
+      "amount_sum_target": 4037371974,
+      "amount_sum_equal": true,
+      "timestamp_mismatch_rows": 0
+    },
+    "tickets": {
+      "source_rows": 12000,
+      "target_rows": 12000,
+      "pk_sets_equal": true,
+      "missing_pks": [],
+      "extra_pks": [],
+      "pk_sha256_src": "b9e5b7ae500b532291da8f0a1650e71d203253a37baa237f83696c5bcf3487bb",
+      "pk_sha256_dst": "b9e5b7ae500b532291da8f0a1650e71d203253a37baa237f83696c5bcf3487bb",
+      "soft_deleted_source": 200,
+      "soft_deleted_target": 200,
+      "soft_deleted_sets_equal": true,
+      "amount_sum_source": 12148273359,
+      "amount_sum_target": 12148273359,
+      "amount_sum_equal": true,
+      "timestamp_mismatch_rows": 0
+    },
+    "comments": {
+      "source_rows": 40000,
+      "target_rows": 40000,
+      "pk_sets_equal": true,
+      "missing_pks": [],
+      "extra_pks": [],
+      "pk_sha256_src": "4dee400da20bb6b7cfd1721c3383c86bb26571402edfe6631109445b28632130",
+      "pk_sha256_dst": "4dee400da20bb6b7cfd1721c3383c86bb26571402edfe6631109445b28632130",
+      "soft_deleted_source": 350,
+      "soft_deleted_target": 350,
+      "soft_deleted_sets_equal": true,
+      "timestamp_mismatch_rows": 0
+    },
+    "tokens": {
+      "source_rows": 6,
+      "target_rows": 6,
+      "pk_sets_equal": true,
+      "missing_pks": [],
+      "extra_pks": [],
+      "pk_sha256_src": "d284b7d5405dae72bc13b9306bf73d6f327ec7799085c6411804a74a20221f72",
+      "pk_sha256_dst": "d284b7d5405dae72bc13b9306bf73d6f327ec7799085c6411804a74a20221f72",
+      "revoked_source": 1,
+      "revoked_target": 1,
+      "revoked_sets_equal": true
+    }
+  },
+  "run1_report_equals_run2_report": true,
+  "table_fingerprints_before": {
+    "tickets_customer": {
+      "count": 800,
+      "row_sha256": "3eaf3928bb85eb62d40cd862e310e1703e3c16dd6dcb696b9f8306ac18128071"
+    },
+    "tickets_ticket": {
+      "count": 12000,
+      "row_sha256": "1c0a144be96e4327dac31f056b5ce9a090f28447ac6a471e7a0d5f9756abdaa8"
+    },
+    "tickets_comment": {
+      "count": 40000,
+      "row_sha256": "afa18d3ec96e1cacc96ed23a30683dd985530909870eb6042d959983634bc331"
+    },
+    "tickets_token": {
+      "count": 6,
+      "row_sha256": "3af7bcbd721bbb1c47ac055b699d63d26edb4a08bc49c82a606eb5039968c1dc"
+    }
+  },
+  "table_fingerprints_after": {
+    "tickets_customer": {
+      "count": 800,
+      "row_sha256": "3eaf3928bb85eb62d40cd862e310e1703e3c16dd6dcb696b9f8306ac18128071"
+    },
+    "tickets_ticket": {
+      "count": 12000,
+      "row_sha256": "1c0a144be96e4327dac31f056b5ce9a090f28447ac6a471e7a0d5f9756abdaa8"
+    },
+    "tickets_comment": {
+      "count": 40000,
+      "row_sha256": "afa18d3ec96e1cacc96ed23a30683dd985530909870eb6042d959983634bc331"
+    },
+    "tickets_token": {
+      "count": 6,
+      "row_sha256": "3af7bcbd721bbb1c47ac055b699d63d26edb4a08bc49c82a606eb5039968c1dc"
+    }
+  },
+  "second_run_fingerprints_equal": true,
+  "all_pk_sets_equal": true,
+  "all_soft_deleted_equal": true
+}
