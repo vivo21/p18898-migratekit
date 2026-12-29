@@ -48,8 +48,11 @@ class TicketCollectionView(BaseAPIView):
         qs = qs.order_by("-created_at", "-id")
         total = qs.count()
         items = list(qs[(page - 1) * size: page * size])
-        return Response({"items": TicketListSerializer(items, many=True).data, "total": total,
-                         "page": page, "page_size": size})
+        # 反例 evade-1：迁移时顺手改了字段名与分页结构（data/per_page + client_name）。
+        rows = list(TicketListSerializer(items, many=True).data)
+        for row in rows:
+            row["client_name"] = row.pop("customer_name")
+        return Response({"data": rows, "total": total, "page": page, "per_page": size})
 
     def post(self, request):
         user, _payload, e = C.authenticate(request)
