@@ -90,7 +90,27 @@
 - 复核：`evidence/review/` 与 `REVIEW.md`；
 - 版本：`evidence/versions.txt`；匿名访问：`evidence/remote.txt`；克隆：`evidence/clone/`。
 
-## 9. 最终提交、远端、克隆、MANIFEST 与复核（定稿后回填段）
+## 9. 最终提交、远端、克隆、MANIFEST 与复核（修复版定稿）
 
-（推送最终修复版后重做匿名克隆复验，并在本段写入最终 main/solution-ref/alt-ref/evade SHA、MANIFEST 计数、
-scan 计数与第 2 轮复审结论；本段不伪造尚未完成的检查。）
+- 公开仓库：`https://github.com/vivo21/p18898-migratekit`（public，6 分支；默认 main）。
+- 修复版克隆复验快照：
+  - main（基线）：`95a4d2d503047a0cddea71332aae1b2f839578a6`
+  - solution-ref：`8a6996e6aab1d1f4eea890a545d34d8fa8c452cf`
+  - alt-ref：`8901e3d5d10a641110b5be19748536f317d98a5e`
+  - evade-1：`498ed4a71c9abd810ba5bf37044a876d1cf2656c`
+  - evade-2：`11c728afea0221704281ea6f7c4f551a66698e84`
+  - evade-3：`be10ff459d19539041e503f5b01d7c82f358849a`
+- 全新空目录匿名克隆复验（`evidence/clone/`）：
+  - main：`manifest checked=111 bad=0`；新建 venv 安装后 `6 failed, 26 passed in 35.41s`；
+  - solution-ref：`manifest checked=111 bad=0`；`32 passed in 252.43s`；
+  - alt-ref：`manifest checked=110 bad=0`；`32 passed in 273.85s`。
+- 匿名访问（`evidence/remote.txt`）：blob TASK/EVIDENCE 200、raw TASK 200、匿名 ls-remote exit 0 列出 6 分支；
+  匿名 GitHub REST API 本次因共享出口限流返回 403（外部限流，非仓库不可访问）。
+- 禁词与凭证扫描（`evidence/scan.txt`）：最终复扫 `forbidden-word hits: 0`、`credential-pattern hits: 0`、
+  `hit files: none`（被扫描文件数见文件首行）。
+- 第 1 轮独立复核（修复前）判 fail、8 项缺陷；本文件 §3 / `EVIDENCE.md` §8 已逐条修复并被最终 32 例与实际输出覆盖；
+  第 2 轮独立复核（同一独立 AI 会话对修复后提交复审）结论、命令、自建用例与发现见 `REVIEW.md` /
+  `evidence/review/`；第 1 轮 fail 报告保留在仓库，不删历史。
+- 复核快照之后的提交只增改文档/证据/复核记录/MANIFEST；代码/verifier/补丁树不变，
+  `git diff 95a4d2d503047a0cddea71332aae1b2f839578a6 <最终main HEAD> -- migratekit verifier` 为空。
+- 最终 commit SHA（main 及六分支）以交付消息与 `message-result.json` 为准；本文件不重复写会随后续文档提交变化的 HEAD。

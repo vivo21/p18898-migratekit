@@ -187,6 +187,22 @@ evade-1 6 failed、evade-2 5 failed、evade-3 1 failed、P1 重跑 `1 passed in 
 
 第 2 轮独立复核（同一独立 AI 会话对修复后提交复审）的结论、命令与发现见 `REVIEW.md` / `evidence/review/`。
 
-## 9. 仓库、匿名可访问性与新克隆复验
+## 9. 仓库、匿名可访问性与新克隆复验（修复版最终）
 
-（最终修复版推送后重做克隆复验，结果回填于本节；快照 commit 与 SHA 见 `SELF-CHECK.md` §9 / 交付消息。）
+- 公开仓库：`https://github.com/vivo21/p18898-migratekit`（public，6 分支；旧 StockLoop 仓库未改）。
+- 克隆复验快照提交（修复版）：
+
+| 分支 | 提交 | 匿名克隆 + MANIFEST | 全新空目录最小克隆后实测 |
+|---|---|---|---|
+| main（基线） | `95a4d2d503047a0cddea71332aae1b2f839578a6` | 匿名 `git clone --branch main --depth 1 https://github.com/vivo21/p18898-migratekit.git`；`manifest checked=111 bad=0` | 新建 `.venv` + `pip install -r requirements.txt` → `6 failed, 26 passed in 35.41s`（`evidence/clone/baseline_main.txt`） |
+| solution-ref | `8a6996e6aab1d1f4eea890a545d34d8fa8c452cf` | 匿名克隆；`manifest checked=111 bad=0` | 新建 venv + 安装 → `32 passed in 252.43s`（`evidence/clone/solution_ref.txt`） |
+| alt-ref | `8901e3d5d10a641110b5be19748536f317d98a5e` | 匿名克隆；`manifest checked=110 bad=0`（少 `serializers.py`） | 新建 venv + 安装 → `32 passed in 273.85s`（`evidence/clone/alt_ref.txt`） |
+
+- 匿名访问（`evidence/remote.txt`）：`blob/TASK.md` 200、`blob/EVIDENCE.md` 200、`raw.githubusercontent.com/TASK.md` 200、
+  匿名 `git ls-remote` exit 0 列出 6 分支；共享出口的匿名 GitHub REST API 本次返回 403 rate limit（外部限流，非仓库 403；
+  blob/raw/ls-remote 均正常）。克隆命令不带任何凭证。
+- 禁词/凭证扫描（`evidence/scan.txt`）：`forbidden-word hits: 0`、`credential-pattern hits: 0`、`hit files: none`。
+- 复核快照之后的提交只改文档/证据/复核记录/MANIFEST；代码、verifier、补丁树不变：
+  `git diff 95a4d2d503047a0cddea71332aae1b2f839578a6 <最终main HEAD> -- migratekit verifier` 应为空
+  （最终 commit SHA 以交付消息与 SELF-CHECK §9 为准）。
+- 独立复核第 2 轮（同一独立 AI 会话，复审修复后的提交）记录见 `REVIEW.md` 与 `evidence/review/`。
