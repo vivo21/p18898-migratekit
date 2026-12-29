@@ -71,7 +71,7 @@ E         DETAIL:  Key (id)=(1) already exists.
 E         
 E       assert 1 == 0
 
-verifier\test_01_migration.py:150: AssertionError
+verifier\test_01_migration.py:151: AssertionError
 _____________ test_a3_legacy_password_hash_transparently_upgraded _____________
 
     def test_a3_legacy_password_hash_transparently_upgraded():
@@ -85,8 +85,8 @@ _____________ test_a3_legacy_password_hash_transparently_upgraded _____________
 >       assert after.startswith("pbkdf2_sha256$"), after[:40]
 E       AssertionError: pbkdf2:sha256:1000$tk202612270011$d8b575
 E       assert False
-E        +  where False = <built-in method startswith of str object at 0x0000029147B18780>('pbkdf2_sha256$')
-E        +    where <built-in method startswith of str object at 0x0000029147B18780> = 'pbkdf2:sha256:1000$tk202612270011$d8b575be788ce6dd9f18827a21b59f5d2b5e8939148dca436af2dd8db9649924'.startswith
+E        +  where False = <built-in method startswith of str object at 0x000001C3BA4C8DB0>('pbkdf2_sha256$')
+E        +    where <built-in method startswith of str object at 0x000001C3BA4C8DB0> = 'pbkdf2:sha256:1000$tk202612270011$d8b575be788ce6dd9f18827a21b59f5d2b5e8939148dca436af2dd8db9649924'.startswith
 
 verifier\test_03_auth.py:44: AssertionError
 _______________________ test_k7_method_not_allowed_405 ________________________
@@ -107,7 +107,7 @@ E               'error': {...
 E         
 E         ...Full output truncated (5 lines hidden), use '-vv' to show
 
-verifier\test_05_contract.py:144: AssertionError
+verifier\test_05_contract.py:160: AssertionError
 _________________________ test_k8_batch_query_params __________________________
 
     def test_k8_batch_query_params():
@@ -128,7 +128,7 @@ E               2,...
 E         
 E         ...Full output truncated (3 lines hidden), use '-vv' to show
 
-verifier\test_05_contract.py:159: AssertionError
+verifier\test_05_contract.py:175: AssertionError
 __________________ test_p1_p95_within_1_2x_old_per_endpoint ___________________
 
     def test_p1_p95_within_1_2x_old_per_endpoint():
@@ -150,7 +150,7 @@ body = None
 >       assert r.status == 200, (method, path, r.status, r.text[:200])
 E       AssertionError: ('GET', '/api/health', 503, '{"error":{"code":"unavailable","message":"服务未就绪"}}')
 E       assert 503 == 200
-E        +  where 503 = <harness.Resp object at 0x0000029146855D30>.status
+E        +  where 503 = <harness.Resp object at 0x000001C3B92820B0>.status
 
 verifier\test_06_perf_regression.py:16: AssertionError
 __________________________ test_p3_health_check_200 ___________________________
@@ -159,7 +159,7 @@ __________________________ test_p3_health_check_200 ___________________________
         new = harness.get("/api/health", port=harness.NEW_PORT)
 >       assert new.status == 200
 E       assert 503 == 200
-E        +  where 503 = <harness.Resp object at 0x0000029148521E10>.status
+E        +  where 503 = <harness.Resp object at 0x000001C3B9283000>.status
 
 verifier\test_06_perf_regression.py:71: AssertionError
 =========================== short test summary info ===========================
@@ -169,4 +169,4 @@ FAILED verifier/test_05_contract.py::test_k7_method_not_allowed_405 - Asserti...
 FAILED verifier/test_05_contract.py::test_k8_batch_query_params - AssertionEr...
 FAILED verifier/test_06_perf_regression.py::test_p1_p95_within_1_2x_old_per_endpoint
 FAILED verifier/test_06_perf_regression.py::test_p3_health_check_200 - assert...
-======================== 6 failed, 26 passed in 37.79s ========================
+======================== 6 failed, 26 passed in 42.91s ========================

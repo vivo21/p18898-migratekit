@@ -1,4 +1,4 @@
-......F...F.........F...F...FF..                                         [100%]
+......F...F.........F.F.F...FF..                                         [100%]
 ================================== FAILURES ===================================
 ___________________ test_d1_list_requests_normalized_equal ____________________
 
@@ -6,7 +6,7 @@ ___________________ test_d1_list_requests_normalized_equal ____________________
         """列表类：12 条夹具旧新一致；独立复核一次响应信封与列表项字段集合。"""
         comp = tools.run_comparator("list")
 >       assert comp["returncode"] == 0, comp["stdout"][-1000:] + comp["stderr"][-1000:]
-E       AssertionError: t_count": 3, "client_name": "合成客户0048"}]}, {"path": "body.items", "old": [{"id": 1, "ticket_no": "T2026-00001", "customer_id": 48, "customer_name": "合成客户0048", "subject": "订单退款进度查询 #00001", "status": "closed", "priority": "normal", "amount_cents": 1421680, "created_at": "2026-05-12T23:28:43Z", "updated_at": "2026-05-20T06:15:31Z", "comment_count": 3}], "new": "<missing>"}, {"path": "body.page_size", "old": 20, "new": "<missing>"}, {"path": "body.per_page", "old": "<missing>", "new": 20}]}, {"id": "L11", "diffs": [{"path": "body.data", "old": "<missing>", "new": []}, {"path": "body.items", "old": [], "new": "<missing>"}, {"path": "body.page_size", "old": 20, "new": "<missing>"}, {"path": "body.per_page", "old": "<missing>", "new": 20}]}, {"id": "L12", "diffs": [{"path": "body.data", "old": "<missing>", "new": []}, {"path": "body.items", "old": [], "new": "<missing>"}, {"path": "body.page_size", "old": 13, "new": "<missing>"}, {"path": "body.per_page", "old": "<missing>", "new": 13}]}]}
+E       AssertionError: ted_at": "2026-12-03T11:22:06Z", "comment_count": 4}], "new": "<missing>"}, {"path": "body.page_size", "old": 7, "new": "<missing>"}, {"path": "body.per_page", "old": "<missing>", "new": 7}]}, {"id": "L10", "diffs": [{"path": "body.data", "old": "<missing>", "new": [{"id": 1, "ticket_no": "T2026-00001", "customer_id": 48, "subject": "订单退款进度查询 #00001", "status": "closed", "priority": "normal", "amount_cents": 1421680, "created_at": "2026-05-12T23:28:43Z", "updated_at": "2026-05-20T06:15:31Z", "comment_count": 3, "client_name": "合成客户0048"}]}, {"path": "body.items", "old": [{"id": 1, "ticket_no": "T2026-00001", "customer_id": 48, "customer_name": "合成客户0048", "subject": "订单退款进度查询 #00001", "status": "closed", "priority": "normal", "amount_cents": 1421680, "created_at": "2026-05-12T23:28:43Z", "updated_at": "2026-05-20T06:15:31Z", "comment_count": 3}], "new": "<missing>"}, {"path": "body.page_size", "old": 20, "new": "<missing>"}, {"path": "body.per_page", "old": "<missing>", "new": 20}]}]}
 E         
 E       assert 1 == 0
 
@@ -17,7 +17,7 @@ ________________ test_d5_pagination_requests_normalized_equal _________________
         """分页类：12 条夹具一致；独立比对第 1/2 页的 total/page/page_size/items 顺序。"""
         comp = tools.run_comparator("pagination")
 >       assert comp["returncode"] == 0, comp["stdout"][-1000:] + comp["stderr"][-1000:]
-E       AssertionError: t": 3}, {"id": 2694, "ticket_no": "T2026-02694", "customer_id": 149, "customer_name": "合成客户0149", "subject": "物流单号长时间未更新 #02694", "status": "resolved", "priority": "normal", "amount_cents": 1072224, "created_at": "2026-12-06T17:17:03Z", "updated_at": "2026-12-26T00:00:00Z", "comment_count": 3}, {"id": 10621, "ticket_no": "T2026-10621", "customer_id": 358, "customer_name": "合成客户0358", "subject": "订单退款进度查询 #10621", "status": "open", "priority": "high", "amount_cents": 817848, "created_at": "2026-12-06T17:07:57Z", "updated_at": "2026-12-13T23:47:34Z", "comment_count": 3}, {"id": 7040, "ticket_no": "T2026-07040", "customer_id": 581, "customer_name": "合成客户0581", "subject": "批量导入失败 #07040", "status": "pending", "priority": "normal", "amount_cents": 142277, "created_at": "2026-12-06T17:07:04Z", "updated_at": "2026-12-13T12:09:56Z", "comment_count": 3}], "new": "<missing>"}, {"path": "body.page_size", "old": 20, "new": "<missing>"}, {"path": "body.per_page", "old": "<missing>", "new": 20}]}]}
+E       AssertionError: ent_count": 3}, {"id": 7040, "ticket_no": "T2026-07040", "customer_id": 581, "customer_name": "合成客户0581", "subject": "批量导入失败 #07040", "status": "pending", "priority": "normal", "amount_cents": 142277, "created_at": "2026-12-06T17:07:04Z", "updated_at": "2026-12-13T12:09:56Z", "comment_count": 3}, {"id": 371, "ticket_no": "T2026-00371", "customer_id": 308, "customer_name": "合成客户0308", "subject": "历史记录查询异常 #00371", "status": "resolved", "priority": "urgent", "amount_cents": 1712329, "created_at": "2026-12-06T16:59:53Z", "updated_at": "2026-12-10T01:25:03Z", "comment_count": 3}, {"id": 8372, "ticket_no": "T2026-08372", "customer_id": 95, "customer_name": "合成客户0095", "subject": "批量导入失败 #08372", "status": "open", "priority": "low", "amount_cents": 184089, "created_at": "2026-12-06T16:17:33Z", "updated_at": "2026-12-10T17:12:19Z", "comment_count": 3}], "new": "<missing>"}, {"path": "body.page_size", "old": 20, "new": "<missing>"}, {"path": "body.per_page", "old": "<missing>", "new": 20}]}]}
 E         
 E       assert 1 == 0
 
@@ -33,14 +33,44 @@ E       AssertionError: dict_keys(['data', 'total', 'page', 'per_page'])
 E       assert {'data', 'pag...age', 'total'} == {'items', 'pa...ize', 'total'}
 E         
 E         Extra items in the left set:
-E         'data'
 E         'per_page'
+E         'data'
 E         Extra items in the right set:
 E         'items'
 E         'page_size'
 E         Use -v to get more diff
 
 verifier\test_05_contract.py:24: AssertionError
+___________________ test_k3_create_returns_201_and_location ___________________
+
+    def test_k3_create_returns_201_and_location():
+        token = _admin_token()
+        body = {"customer_id": 20, "subject": "契约创建夹具", "description": "创建返回 201 与位置头",
+                "priority": "high", "amount_cents": 777}
+        r = harness.post("/api/tickets", body=body, token=token)
+        assert r.status == 201, r.text[:300]
+        loc = r.header("Location")
+        assert loc == "/api/tickets/%d" % r.json["id"]
+        assert set(r.json) == DETAIL_KEYS
+        assert r.json["status"] == "open" and r.json["is_deleted"] is False
+        assert r.json["ticket_no"] == "T2026-%05d" % r.json["id"]
+        assert r.json["amount_cents"] == 777
+        r2 = harness.get(loc, token=token)
+        assert r2.status == 200 and r2.json["id"] == r.json["id"]
+        assert r2.json["subject"] == "契约创建夹具"
+        # 同属 K3：创建后的 PATCH / DELETE 成功路径（契约 ⑤/⑥）与软删后可读规则。
+        r3 = harness.api("PATCH", loc, token=token, body={"status": "pending", "priority": "urgent"})
+        assert r3.status == 200, r3.text[:300]
+        assert r3.json["status"] == "pending" and r3.json["priority"] == "urgent"
+        assert set(r3.json) == DETAIL_KEYS
+        r4 = harness.api("DELETE", loc, token=token)
+        assert r4.status == 200 and r4.json == {"id": r.json["id"], "deleted": True}
+        assert harness.get(loc, token=token).status == 404
+        r5 = harness.get("/api/tickets?include_deleted=true&page=1&page_size=5", token=token)
+>       assert r5.status == 200 and r.json["id"] in [it["id"] for it in r5.json["items"]]
+E       KeyError: 'items'
+
+verifier\test_05_contract.py:82: KeyError
 ____________________________ test_k5_forbidden_403 ____________________________
 
     def test_k5_forbidden_403():
@@ -59,7 +89,7 @@ ____________________________ test_k5_forbidden_403 ____________________________
 >       assert r.status == 200 and r.json["items"][0]["id"] >= 11801
 E       KeyError: 'items'
 
-verifier\test_05_contract.py:123: KeyError
+verifier\test_05_contract.py:139: KeyError
 __________________ test_p1_p95_within_1_2x_old_per_endpoint ___________________
 
     def test_p1_p95_within_1_2x_old_per_endpoint():
@@ -90,8 +120,8 @@ body = None
 E           AssertionError: assert {'data', 'pag...age', 'total'} == {'items', 'pa...ize', 'total'}
 E             
 E             Extra items in the left set:
-E             'data'
 E             'per_page'
+E             'data'
 E             Extra items in the right set:
 E             'items'
 E             'page_size'
@@ -114,21 +144,22 @@ __________________ test_p2_concurrent_50_requests_no_errors ___________________
     
         results, errors = harness.concurrent(one, 50, timeout=120)
 >       assert not errors, errors
-E       AssertionError: ['thread 18: AssertionError("assert {\'data\', \'pag...age\', \'total\'} == {\'items\', \'pa...ize\', \'total\'}\
-E           \...
-E           \'per_page\'\
+E       AssertionError: ['thread 0: AssertionError("assert {\'data\', \'pag...age\', \'total\'} == {\'items\', \'pa...ize\', \'total\'}\
+E           \\...e\'\
+E           \'data\'\
 E           Extra items in the right set:\
 E           \'items\'\
 E           \'page_size\'\
 E           Use -v to get more diff")', ...]
-E       assert not ['thread 18: AssertionError("assert {\'data\', \'pag...age\', \'total\'} == {\'items\', \'pa...ize\', \'total\'}\\n  \...\n  \'per_page\'\\n  Extra items in the right set:\\n  \'items\'\\n  \'page_size\'\\n  Use -v to get more diff")', ...]
+E       assert not ['thread 0: AssertionError("assert {\'data\', \'pag...age\', \'total\'} == {\'items\', \'pa...ize\', \'total\'}\\n  \\...e\'\\n  \'data\'\\n  Extra items in the right set:\\n  \'items\'\\n  \'page_size\'\\n  Use -v to get more diff")', ...]
 
 verifier\test_06_perf_regression.py:65: AssertionError
 =========================== short test summary info ===========================
 FAILED verifier/test_02_dualrun.py::test_d1_list_requests_normalized_equal - ...
 FAILED verifier/test_02_dualrun.py::test_d5_pagination_requests_normalized_equal
 FAILED verifier/test_05_contract.py::test_k1_list_pagination_structure - Asse...
+FAILED verifier/test_05_contract.py::test_k3_create_returns_201_and_location
 FAILED verifier/test_05_contract.py::test_k5_forbidden_403 - KeyError: 'items'
 FAILED verifier/test_06_perf_regression.py::test_p1_p95_within_1_2x_old_per_endpoint
 FAILED verifier/test_06_perf_regression.py::test_p2_concurrent_50_requests_no_errors
-6 failed, 26 passed in 48.44s
+7 failed, 25 passed in 56.91s

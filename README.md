@@ -9,7 +9,7 @@
 一道完整的「重构迁移」题包，包含：
 
 - `migratekit/legacy_flask/`：旧 Flask 2.3 + SQLAlchemy 1.4 + SQLite 工单系统（20 个源文件，含确定性 seed；12 个业务接口的契约参考实现 + 旧管理页）；
-- `migratekit/new_django/`：Django 5.1 + DRF 3.15 + PostgreSQL 17 新工程（半成品基线，5 处缺陷 → 6 个用例红）；
+- `migratekit/new_django/`：Django 5.1 + DRF 3.15 + PostgreSQL 17 新工程（31 源文件；半成品基线，5 处缺陷 → 6 个用例红）；
 - `migratekit/legacy_flask/seed.py`：`SEED=20261227` 生成 800/12000/40000/600 与 6 条令牌；
 - `migratekit/golden/requests.json`：60 条双跑请求夹具 + 可选 Playwright 旧管理页冒烟；
 - `migratekit/comparer/dualrun.py`：逐字段归一化双跑比对器（含 `--compare-files` 差异辨别）；
@@ -63,8 +63,8 @@ bash verifier/run.sh          # 10 文件 32 例；每次会话自动重建库�
 | `main`（基线） | **6 failed, 26 passed**：M6、A3、K7、K8、P1、P3 |
 | `solution-ref` | **32 passed** |
 | `alt-ref` | **32 passed** |
-| `evade-1` | 6 failed, 26 passed（D1、D5、K1、K5、P1、P2） |
-| `evade-2` | 5 failed, 27 passed（M1、M2、M3、M4、M6） |
+| `evade-1` | 7 failed, 25 passed（D1、D5、K1、K3、K5、P1、P2） |
+| `evade-2` | 6 failed, 26 passed（M1、M2、M3、M4、M6、D1） |
 | `evade-3` | 1 failed, 31 passed（D4：比对器字段差异辨别） |
 
 ## 手工启动与验证
@@ -84,7 +84,8 @@ set TICKETKIT_CLOCK=2026-12-30T00:00:00Z
 python -m migratekit.comparer.dualrun --group all --strict --json-out var/dualrun.json
 # 逐字段差异辨别
 python -m migratekit.comparer.dualrun --compare-files a.json b.json --strict
-# 9 端点 P95（verifier/tools.py::bench_all）
+# 9 端点 P95（verifier/tools.py::bench_all：持久连接、nearest-rank P95、逐端点比值 ≤1.2；
+# PATCH 5 轮 × 40 次取中位 P95，其余端点 100 或 250 次）
 python -m pytest verifier/test_06_perf_regression.py::test_p1_p95_within_1_2x_old_per_endpoint -q -s
 ```
 

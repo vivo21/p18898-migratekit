@@ -1,0 +1,605 @@
+{
+  "amount_sums": {
+    "customers_credit_cents": 4031778888,
+    "tickets_amount_cents": 12135829743
+  },
+  "exceptions": [
+    {
+      "id": 10270,
+      "reason": "missing_parent_author",
+      "table": "comments"
+    },
+    {
+      "id": 10293,
+      "reason": "missing_parent_ticket",
+      "table": "comments"
+    },
+    {
+      "id": 11060,
+      "reason": "missing_parent_author",
+      "table": "comments"
+    },
+    {
+      "id": 11303,
+      "reason": "missing_parent_ticket",
+      "table": "comments"
+    },
+    {
+      "id": 11850,
+      "reason": "missing_parent_author",
+      "table": "comments"
+    },
+    {
+      "id": 11863,
+      "reason": "missing_parent_ticket",
+      "table": "comments"
+    },
+    {
+      "id": 12640,
+      "reason": "missing_parent_author",
+      "table": "comments"
+    },
+    {
+      "id": 12873,
+      "reason": "missing_parent_ticket",
+      "table": "comments"
+    },
+    {
+      "id": 13430,
+      "reason": "missing_parent_author",
+      "table": "comments"
+    },
+    {
+      "id": 13433,
+      "reason": "missing_parent_ticket",
+      "table": "comments"
+    },
+    {
+      "id": 1433,
+      "reason": "missing_parent_ticket",
+      "table": "comments"
+    },
+    {
+      "id": 14443,
+      "reason": "missing_parent_ticket",
+      "table": "comments"
+    },
+    {
+      "id": 15003,
+      "reason": "missing_parent_ticket",
+      "table": "comments"
+    },
+    {
+      "id": 15010,
+      "reason": "missing_parent_author",
+      "table": "comments"
+    },
+    {
+      "id": 1580,
+      "reason": "missing_parent_author",
+      "table": "comments"
+    },
+    {
+      "id": 15800,
+      "reason": "missing_parent_author",
+      "table": "comments"
+    },
+    {
+      "id": 16013,
+      "reason": "missing_parent_ticket",
+      "table": "comments"
+    },
+    {
+      "id": 16573,
+      "reason": "missing_parent_ticket",
+      "table": "comments"
+    },
+    {
+      "id": 16590,
+      "reason": "missing_parent_author",
+      "table": "comments"
+    },
+    {
+      "id": 17380,
+      "reason": "missing_parent_author",
+      "table": "comments"
+    },
+    {
+      "id": 17583,
+      "reason": "missing_parent_ticket",
+      "table": "comments"
+    },
+    {
+      "id": 18143,
+      "reason": "missing_parent_ticket",
+      "table": "comments"
+    },
+    {
+      "id": 18170,
+      "reason": "missing_parent_author",
+      "table": "comments"
+    },
+    {
+      "id": 18960,
+      "reason": "missing_parent_author",
+      "table": "comments"
+    },
+    {
+      "id": 19153,
+      "reason": "missing_parent_ticket",
+      "table": "comments"
+    },
+    {
+      "id": 19713,
+      "reason": "missing_parent_ticket",
+      "table": "comments"
+    },
+    {
+      "id": 19750,
+      "reason": "missing_parent_author",
+      "table": "comments"
+    },
+    {
+      "id": 20540,
+      "reason": "missing_parent_author",
+      "table": "comments"
+    },
+    {
+      "id": 20723,
+      "reason": "missing_parent_ticket",
+      "table": "comments"
+    },
+    {
+      "id": 21733,
+      "reason": "missing_parent_ticket",
+      "table": "comments"
+    },
+    {
+      "id": 22120,
+      "reason": "missing_parent_author",
+      "table": "comments"
+    },
+    {
+      "id": 22293,
+      "reason": "missing_parent_ticket",
+      "table": "comments"
+    },
+    {
+      "id": 22910,
+      "reason": "missing_parent_author",
+      "table": "comments"
+    },
+    {
+      "id": 23303,
+      "reason": "missing_parent_ticket",
+      "table": "comments"
+    },
+    {
+      "id": 2370,
+      "reason": "missing_parent_author",
+      "table": "comments"
+    },
+    {
+      "id": 23700,
+      "reason": "missing_parent_author",
+      "table": "comments"
+    },
+    {
+      "id": 23863,
+      "reason": "missing_parent_ticket",
+      "table": "comments"
+    },
+    {
+      "id": 2443,
+      "reason": "missing_parent_ticket",
+      "table": "comments"
+    },
+    {
+      "id": 24490,
+      "reason": "missing_parent_author",
+      "table": "comments"
+    },
+    {
+      "id": 24873,
+      "reason": "missing_parent_ticket",
+      "table": "comments"
+    },
+    {
+      "id": 25280,
+      "reason": "missing_parent_author",
+      "table": "comments"
+    },
+    {
+      "id": 25433,
+      "reason": "missing_parent_ticket",
+      "table": "comments"
+    },
+    {
+      "id": 26070,
+      "reason": "missing_parent_author",
+      "table": "comments"
+    },
+    {
+      "id": 26443,
+      "reason": "missing_parent_ticket",
+      "table": "comments"
+    },
+    {
+      "id": 26860,
+      "reason": "missing_parent_author",
+      "table": "comments"
+    },
+    {
+      "id": 27003,
+      "reason": "missing_parent_ticket",
+      "table": "comments"
+    },
+    {
+      "id": 27650,
+      "reason": "missing_parent_author",
+      "table": "comments"
+    },
+    {
+      "id": 28013,
+      "reason": "missing_parent_ticket",
+      "table": "comments"
+    },
+    {
+      "id": 28573,
+      "reason": "missing_parent_ticket",
+      "table": "comments"
+    },
+    {
+      "id": 29230,
+      "reason": "missing_parent_author",
+      "table": "comments"
+    },
+    {
+      "id": 29583,
+      "reason": "missing_parent_ticket",
+      "table": "comments"
+    },
+    {
+      "id": 30020,
+      "reason": "missing_parent_author",
+      "table": "comments"
+    },
+    {
+      "id": 3003,
+      "reason": "missing_parent_ticket",
+      "table": "comments"
+    },
+    {
+      "id": 30143,
+      "reason": "missing_parent_ticket",
+      "table": "comments"
+    },
+    {
+      "id": 30810,
+      "reason": "missing_parent_author",
+      "table": "comments"
+    },
+    {
+      "id": 31153,
+      "reason": "missing_parent_ticket",
+      "table": "comments"
+    },
+    {
+      "id": 3160,
+      "reason": "missing_parent_author",
+      "table": "comments"
+    },
+    {
+      "id": 31600,
+      "reason": "missing_parent_author",
+      "table": "comments"
+    },
+    {
+      "id": 31713,
+      "reason": "missing_parent_ticket",
+      "table": "comments"
+    },
+    {
+      "id": 32390,
+      "reason": "missing_parent_author",
+      "table": "comments"
+    },
+    {
+      "id": 32723,
+      "reason": "missing_parent_ticket",
+      "table": "comments"
+    },
+    {
+      "id": 33180,
+      "reason": "missing_parent_author",
+      "table": "comments"
+    },
+    {
+      "id": 33733,
+      "reason": "missing_parent_ticket",
+      "table": "comments"
+    },
+    {
+      "id": 33970,
+      "reason": "missing_parent_author",
+      "table": "comments"
+    },
+    {
+      "id": 34293,
+      "reason": "missing_parent_ticket",
+      "table": "comments"
+    },
+    {
+      "id": 34760,
+      "reason": "missing_parent_author",
+      "table": "comments"
+    },
+    {
+      "id": 35303,
+      "reason": "missing_parent_ticket",
+      "table": "comments"
+    },
+    {
+      "id": 35863,
+      "reason": "missing_parent_ticket",
+      "table": "comments"
+    },
+    {
+      "id": 36340,
+      "reason": "missing_parent_author",
+      "table": "comments"
+    },
+    {
+      "id": 36873,
+      "reason": "missing_parent_ticket",
+      "table": "comments"
+    },
+    {
+      "id": 37130,
+      "reason": "missing_parent_author",
+      "table": "comments"
+    },
+    {
+      "id": 37433,
+      "reason": "missing_parent_ticket",
+      "table": "comments"
+    },
+    {
+      "id": 37920,
+      "reason": "missing_parent_author",
+      "table": "comments"
+    },
+    {
+      "id": 38443,
+      "reason": "missing_parent_ticket",
+      "table": "comments"
+    },
+    {
+      "id": 38710,
+      "reason": "missing_parent_author",
+      "table": "comments"
+    },
+    {
+      "id": 39003,
+      "reason": "missing_parent_ticket",
+      "table": "comments"
+    },
+    {
+      "id": 3950,
+      "reason": "missing_parent_author",
+      "table": "comments"
+    },
+    {
+      "id": 39500,
+      "reason": "missing_parent_author",
+      "table": "comments"
+    },
+    {
+      "id": 4013,
+      "reason": "missing_parent_ticket",
+      "table": "comments"
+    },
+    {
+      "id": 4573,
+      "reason": "missing_parent_ticket",
+      "table": "comments"
+    },
+    {
+      "id": 4740,
+      "reason": "missing_parent_author",
+      "table": "comments"
+    },
+    {
+      "id": 5530,
+      "reason": "missing_parent_author",
+      "table": "comments"
+    },
+    {
+      "id": 5583,
+      "reason": "missing_parent_ticket",
+      "table": "comments"
+    },
+    {
+      "id": 6143,
+      "reason": "missing_parent_ticket",
+      "table": "comments"
+    },
+    {
+      "id": 6320,
+      "reason": "missing_parent_author",
+      "table": "comments"
+    },
+    {
+      "id": 7153,
+      "reason": "missing_parent_ticket",
+      "table": "comments"
+    },
+    {
+      "id": 7713,
+      "reason": "missing_parent_ticket",
+      "table": "comments"
+    },
+    {
+      "id": 790,
+      "reason": "missing_parent_author",
+      "table": "comments"
+    },
+    {
+      "id": 7900,
+      "reason": "missing_parent_author",
+      "table": "comments"
+    },
+    {
+      "id": 8690,
+      "reason": "missing_parent_author",
+      "table": "comments"
+    },
+    {
+      "id": 8723,
+      "reason": "missing_parent_ticket",
+      "table": "comments"
+    },
+    {
+      "id": 873,
+      "reason": "missing_parent_ticket",
+      "table": "comments"
+    },
+    {
+      "id": 9480,
+      "reason": "missing_parent_author",
+      "table": "comments"
+    },
+    {
+      "id": 9733,
+      "reason": "missing_parent_ticket",
+      "table": "comments"
+    },
+    {
+      "id": 11,
+      "reason": "bad_amount",
+      "table": "customers"
+    },
+    {
+      "id": 10270,
+      "reason": "missing_parent_customer",
+      "table": "tickets"
+    },
+    {
+      "id": 11060,
+      "reason": "missing_parent_customer",
+      "table": "tickets"
+    },
+    {
+      "id": 11850,
+      "reason": "missing_parent_customer",
+      "table": "tickets"
+    },
+    {
+      "id": 1580,
+      "reason": "missing_parent_customer",
+      "table": "tickets"
+    },
+    {
+      "id": 2370,
+      "reason": "missing_parent_customer",
+      "table": "tickets"
+    },
+    {
+      "id": 3160,
+      "reason": "missing_parent_customer",
+      "table": "tickets"
+    },
+    {
+      "id": 3950,
+      "reason": "missing_parent_customer",
+      "table": "tickets"
+    },
+    {
+      "id": 4740,
+      "reason": "missing_parent_customer",
+      "table": "tickets"
+    },
+    {
+      "id": 5530,
+      "reason": "missing_parent_customer",
+      "table": "tickets"
+    },
+    {
+      "id": 6320,
+      "reason": "missing_parent_customer",
+      "table": "tickets"
+    },
+    {
+      "id": 7110,
+      "reason": "missing_parent_customer",
+      "table": "tickets"
+    },
+    {
+      "id": 790,
+      "reason": "missing_parent_customer",
+      "table": "tickets"
+    },
+    {
+      "id": 7900,
+      "reason": "missing_parent_customer",
+      "table": "tickets"
+    },
+    {
+      "id": 8690,
+      "reason": "missing_parent_customer",
+      "table": "tickets"
+    },
+    {
+      "id": 9480,
+      "reason": "missing_parent_customer",
+      "table": "tickets"
+    },
+    {
+      "id": "oldvalidcust",
+      "reason": "missing_parent_customer",
+      "table": "tokens"
+    }
+  ],
+  "imported": {
+    "comments": 39906,
+    "customers": 799,
+    "tickets": 11985,
+    "tokens": 5
+  },
+  "pk_sha256": {
+    "comments": "57082366c19c6e62899217314bd5d43453383ecfb3a6a3d90150d2215fe455a7",
+    "customers": "81baaf9744949654c77c4d602527f56b65647949e93994dc8ce04ecfe550d08f",
+    "tickets": "6badb8361c2cb037f42ae0331770282c49b277e9c88db35fa4976693a3d578a9",
+    "tokens": "548abf64a6fc587a5e2540620eaca4392b46985e9749b6dc8e977fab68b3646e"
+  },
+  "ranges": {
+    "comments_created_at": [
+      "2026-01-01T00:04:31Z",
+      "2026-12-16T23:57:59Z"
+    ],
+    "customers_created_at": [
+      "2026-01-01T02:47:17Z",
+      "2026-04-10T17:26:37Z"
+    ],
+    "tickets_created_at": [
+      "2026-01-01T00:10:36Z",
+      "2026-12-06T21:51:48Z"
+    ]
+  },
+  "soft_deleted": {
+    "comments": 350,
+    "customers": 50,
+    "tickets": 199
+  },
+  "source": {
+    "comments": 40000,
+    "customers": 800,
+    "tickets": 12000,
+    "tokens": 6
+  },
+  "success": true,
+  "token_kinds": {
+    "new": 2,
+    "old": 3
+  }
+}

@@ -26,13 +26,14 @@
 | tzdata | 2026.6 | Apache-2.0 |
 | PostgreSQL | 17.6 | PostgreSQL License |
 | Python | 3.13.14 | PSF License |
-| Node（仅可选 Playwright 冒烟） | 本机 v24.12.0 | MIT |
+| Node（仅可选 Playwright 冒烟） | 22.23.4（官方 win-x64 二进制实测） | MIT |
 | Playwright（`playwright-core`，可选冒烟） | 本机仓库内已存在版本 | Apache-2.0 |
 
 - 这些包均来自各自官方发行渠道（PyPI / PostgreSQL 官方二进制 / 本机运行时），未修改其源码；
   随附许可与版权归各自上游。`requirements.txt` 固定版本；本机 `.venv` 的 `pip freeze` 见 `evidence/versions.txt`。
-- 竞标范围中的 `Node 22.23.4` 在本机不可用，实测可用的是 Node v24.12.0；只用于可选 Playwright 旧管理页冒烟，
-  判分器 32 例全部是 Python（pytest 8.3.5），不依赖 Node。
+- Node 22.23.4 使用官方 `https://nodejs.org/dist/v22.23.4/win-x64/node-v22.23.4-win-x64.zip` 二进制实测，
+  只用于可选 Playwright 旧管理页冒烟（证据 `evidence/auth_playwright.txt`）；判分器 32 例全部是 Python
+  （pytest 8.3.5），不依赖 Node。
 
 ## 3. 偏差与边界
 

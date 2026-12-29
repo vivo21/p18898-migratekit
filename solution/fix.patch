@@ -1,13 +1,13 @@
 diff --git a/migratekit/new_django/tickets/authlib.py b/migratekit/new_django/tickets/authlib.py
-index 889ffce..5220c73 100644
+index b95724a..098b6c5 100644
 --- a/migratekit/new_django/tickets/authlib.py
 +++ b/migratekit/new_django/tickets/authlib.py
-@@ -57,7 +57,11 @@ def make_django_hash(password):
+@@ -56,7 +56,11 @@ def revoke_jti(jti):
  
  
  def upgrade_if_needed(user, raw_password):
--    """基线缺陷：登录成功后不升级旧 Werkzeug 哈希（A3 不通过），仍返回 False。"""
-+    """旧密码哈希首次登录成功后透明升级为 Django PBKDF2；返回是否升级。"""
+-    """基线缺陷：登录成功后不升级旧 Werkzeug 哈希（A3 不通过）。"""
++    """旧 Werkzeug 哈希首次登录成功后透明升级为 Django PBKDF2；返回是否升级。"""
 +    if user.password_hash.startswith("pbkdf2:sha256:"):
 +        user.password_hash = make_django_hash(raw_password)
 +        user.save(update_fields=["password_hash"])
@@ -16,25 +16,31 @@ index 889ffce..5220c73 100644
  
  
 diff --git a/migratekit/new_django/tickets/migration.py b/migratekit/new_django/tickets/migration.py
-index 075b3c1..5cb8b6d 100644
+index 7a79c3f..4c1e8b5 100644
 --- a/migratekit/new_django/tickets/migration.py
 +++ b/migratekit/new_django/tickets/migration.py
-@@ -103,7 +103,9 @@ def migrate_legacy(legacy_path):
-         tok_rows.append((r["jti"], r["customer_id"], r["kind"], issued, expires, revoked))
+@@ -11,7 +11,7 @@ from django.db import connection, transaction
+ from .parsing import fmt_utc, parse_amount_cents, parse_legacy_time
  
-     with transaction.atomic():
--        # 基线缺陷：不做清理/重建（二次执行会因主键冲突失败），M6 不通过。
-+        with connection.cursor() as cur:
-+            cur.execute("TRUNCATE TABLE tickets_comment, tickets_ticket, tickets_token, "
-+                        "tickets_customer RESTART IDENTITY CASCADE")
-         with connection.cursor() as cur:
-             cur.executemany(
-                 "INSERT INTO tickets_customer (id, code, name, email, role, tier, credit_cents, "
+ TABLES = ("customers", "tickets", "comments", "tokens")
+-DO_TRUNCATE = False
++DO_TRUNCATE = True
+ DROP_DELETED_COMMENTS = False
+ OVERRIDE_COMMENT_SEQ = False
+ 
 diff --git a/migratekit/new_django/tickets/views.py b/migratekit/new_django/tickets/views.py
-index 99a4f1d..da7c136 100644
+index 3780973..cb96779 100644
 --- a/migratekit/new_django/tickets/views.py
 +++ b/migratekit/new_django/tickets/views.py
-@@ -21,8 +21,7 @@ class BaseAPIView(APIView):
+@@ -7,6 +7,7 @@ from rest_framework.views import APIView
+ from . import api_common as C
+ from .authlib import issue_token, revoke_jti, upgrade_if_needed, verify_password
+ from .exceptions import err, json_response, read_json_object, validation
++from .health import HEALTH_PAYLOAD
+ from .models import Comment, Customer, Ticket, Token
+ from .parsing import now_utc
+ from .serializers import (
+@@ -21,8 +22,7 @@ class BaseAPIView(APIView):
      permission_classes = []
  
      def http_method_not_allowed(self, request, *args, **kwargs):
@@ -44,7 +50,7 @@ index 99a4f1d..da7c136 100644
  
  
  def _next_id(table):
-@@ -148,9 +147,8 @@ class TicketBatchView(BaseAPIView):
+@@ -148,9 +148,8 @@ class TicketBatchView(BaseAPIView):
              return e
          qs = annotate_tickets(Ticket.objects.filter(id__in=ids, is_deleted=False))
          by_id = {t.id: t for t in qs}
@@ -56,13 +62,13 @@ index 99a4f1d..da7c136 100644
          return Response({"items": TicketListSerializer(items, many=True).data, "missing": missing})
  
  
-@@ -242,8 +240,7 @@ class StatsOverviewView(BaseAPIView):
+@@ -242,8 +241,7 @@ class StatsOverviewView(BaseAPIView):
  def health(request):
      if request.method != "GET":
          return err(405, "method_not_allowed", "方法不允许")
 -    # 基线缺陷：健康检查尚未接线（P1 契约自检与 P3 不通过）。
 -    return err(503, "unavailable", "服务未就绪")
-+    return json_response({"status": "ok", "service": "ticketkit", "version": "1.0"})
++    return json_response(HEALTH_PAYLOAD)
  
  
  def login(request):

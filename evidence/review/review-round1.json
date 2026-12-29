@@ -1,0 +1,306 @@
+{
+  "verdict": "fail",
+  "round": 1,
+  "commit_sha": "a78ec40a8cf5425ca5fd9017eb175b33664f542f",
+  "reviewed_at": "2026-12-30T05:12:07+08:00",
+  "summary": "纠正版题目/契约/种子/P95/60 夹具/两套实现/三类反例均经独立复跑；main 基线精确 6 failed/26 passed，solution-ref 与 alt-ref 各 32 passed，P1 最大比值 0.2107。但发现两项 high 缺陷：迁移父行坏金额触发子行外键崩溃且无报告；灰度跨服务登出后令牌仍可访问。两套正确实现的 32 例均未覆盖，故 verdict=fail，修复后可复审。",
+  "scope": [
+    "bid-original.json（bid 178698，全部字段）；message #6222；旧 delivery.json/selfcheck.md/review.json",
+    "main @ a78ec40 完整 32 例；solution-ref/alt-ref/evade-1/2/3 各完整 32 例",
+    "两套实现 60 条夹具独立抓取与跨实现逐字段对比；evidence/runs、reconcile、perf 核对与重跑",
+    "10 组自建边界用例（105 检查）在两套正确实现各跑一次；P1 独立重跑",
+    "MANIFEST 逐项 sha256；补丁 git apply --check；匿名 clone/blob/raw/API 尝试；禁词/凭证扫描；旧 StockLoop 历史核对"
+  ],
+  "commands": [
+    {
+      "cmd": ".venv\\Scripts\\python.exe -m pytest verifier -q -p no:cacheprovider",
+      "cwd": "D:\\ClawHunt\\deliverables\\_p18898-migratekit-independent-review",
+      "tail": "6 failed, 26 passed in 37.98s",
+      "red_set": [
+        "M6",
+        "A3",
+        "K7",
+        "K8",
+        "P1",
+        "P3"
+      ]
+    },
+    {
+      "cmd": ".venv\\Scripts\\python.exe -m pytest verifier -q -p no:cacheprovider",
+      "cwd": "D:\\ClawHunt\\deliverables\\_p18898-migratekit-independent-review\\_branches\\solution-ref",
+      "tail": "32 passed in 199.72s (0:03:19)",
+      "red_set": []
+    },
+    {
+      "cmd": ".venv\\Scripts\\python.exe -m pytest verifier -q -p no:cacheprovider",
+      "cwd": "D:\\ClawHunt\\deliverables\\_p18898-migratekit-independent-review\\_branches\\alt-ref",
+      "tail": "32 passed in 215.20s (0:03:35)",
+      "red_set": []
+    },
+    {
+      "cmd": ".venv\\Scripts\\python.exe -m pytest verifier -q -p no:cacheprovider",
+      "cwd": "D:\\ClawHunt\\deliverables\\_p18898-migratekit-independent-review\\_branches\\evade-1",
+      "tail": "6 failed, 26 passed in 46.61s",
+      "red_set": [
+        "D1",
+        "D5",
+        "K1",
+        "K5",
+        "P1",
+        "P2"
+      ]
+    },
+    {
+      "cmd": ".venv\\Scripts\\python.exe -m pytest verifier -q -p no:cacheprovider",
+      "cwd": "D:\\ClawHunt\\deliverables\\_p18898-migratekit-independent-review\\_branches\\evade-2",
+      "tail": "5 failed, 27 passed in 225.94s (0:03:45)",
+      "red_set": [
+        "M1",
+        "M2",
+        "M3",
+        "M4",
+        "M6"
+      ]
+    },
+    {
+      "cmd": ".venv\\Scripts\\python.exe -m pytest verifier -q -p no:cacheprovider",
+      "cwd": "D:\\ClawHunt\\deliverables\\_p18898-migratekit-independent-review\\_branches\\evade-3",
+      "tail": "1 failed, 31 passed in 196.59s (0:03:16)",
+      "red_set": [
+        "D4"
+      ]
+    },
+    {
+      "cmd": "python -X utf8 _independent_review_artifacts\\reviewer_edge_cases.py <solution-ref> <artifacts>",
+      "cwd": "D:\\ClawHunt\\deliverables\\_p18898-migratekit-independent-review\\_branches\\solution-ref",
+      "tail": "{\"case_count\": 10, \"passed_cases\": 6, \"failed_cases\": 4}",
+      "red_set": [
+        "C1",
+        "C4",
+        "C8",
+        "C10"
+      ]
+    },
+    {
+      "cmd": "python -X utf8 _independent_review_artifacts\\reviewer_edge_cases.py <alt-ref> <alt_edge>",
+      "cwd": "D:\\ClawHunt\\deliverables\\_p18898-migratekit-independent-review\\_branches\\alt-ref",
+      "tail": "{\"case_count\": 10, \"passed_cases\": 6, \"failed_cases\": 4}",
+      "red_set": [
+        "C1",
+        "C4",
+        "C8",
+        "C10"
+      ]
+    },
+    {
+      "cmd": ".venv\\Scripts\\python.exe -m pytest verifier/test_06_perf_regression.py::test_p1_p95_within_1_2x_old_per_endpoint -q -s -p no:cacheprovider",
+      "cwd": "D:\\ClawHunt\\deliverables\\_p18898-migratekit-independent-review\\_branches\\solution-ref",
+      "tail": "1 passed in 175.53s (0:02:55); max ratio 0.2107",
+      "red_set": []
+    },
+    {
+      "cmd": "python evidence/tools/reconcile.py --label <label>-independent --out-dir <artifacts> (solution-ref and alt-ref, each fresh venv)",
+      "cwd": "D:\\ClawHunt\\deliverables\\_p18898-migratekit-independent-review\\_branches\\<branch>",
+      "tail": "rc=0; all_pk=True all_soft=True report_eq=True fp_eq=True exc=[] (both branches)",
+      "red_set": []
+    },
+    {
+      "cmd": "git apply --check solution/fix.patch; git apply --check alt/fix.patch; git apply --check evidence/evasion/evade-{1,2,3}.patch",
+      "cwd": "D:\\ClawHunt\\deliverables\\_p18898-migratekit-independent-review",
+      "tail": "all rc=0",
+      "red_set": []
+    },
+    {
+      "cmd": "python independent sha256 manifest check (main/solution-ref/alt-ref)",
+      "cwd": "D:\\ClawHunt\\deliverables\\_p18898-migratekit-independent-review",
+      "tail": "main 103/103 bad=0; solution-ref 103/103 bad=0; alt-ref 102/102 bad=0",
+      "red_set": []
+    },
+    {
+      "cmd": "anonymous git ls-remote/clone + GitHub blob/raw/API HTTP probes",
+      "cwd": "D:\\ClawHunt\\deliverables\\_p18898-migratekit-independent-review",
+      "tail": "clone ok; blob 200; raw 200; GitHub API 403 shared-IP rate limit (not 404/private)",
+      "red_set": []
+    },
+    {
+      "cmd": "python independent forbidden-term/credential scan over git ls-files",
+      "cwd": "D:\\ClawHunt\\deliverables\\_p18898-migratekit-independent-review",
+      "tail": "tracked=104, text=102, forbidden_hits=[], credential_pattern_hits=[]",
+      "red_set": []
+    }
+  ],
+  "self_made_cases": [
+    {
+      "input": "旧端/新端：page=9999；page=0/-1/1.5、page_size=0/101、status/priority/customer_id/q/include_deleted 非法；page=²（%C2%B2）",
+      "actual": "24 检查中 22 通过；越界 200 空 items；10 类非法均 422 对应 fields；page=² 旧/新均 500 internal_error",
+      "expected": "越界 200 空 items；非法参数 422 对应 fields；非整数 page=² 亦应 422",
+      "ok": false,
+      "id": "C1"
+    },
+    {
+      "input": "旧端/新端 POST /api/tickets：空对象、customer_id=true、空白 subject、非字符串 description、超上界 amount_cents；raw {bad / [1,2]",
+      "actual": "8/8 通过；统一 422 code/message/fields；坏 JSON 和非对象 400 bad_request",
+      "expected": "422 fields 结构与 400 语义按契约",
+      "ok": true,
+      "id": "C2"
+    },
+    {
+      "input": "旧端/新端 GET batch：ids=7,3,99999,7,1；50/51 个原始项含重复；1,2, / 1,,2 / 0 / -1 / abc",
+      "actual": "16/16 通过；items 严格 [7,3,1]、missing [99999]；去重保首；50 允许、51 拒绝，非法均 422",
+      "expected": "顺序/去重/1–50 上限与 422 文案",
+      "ok": true,
+      "id": "C3"
+    },
+    {
+      "input": "seed old/new/agent 令牌、过期/撤销/篡改/缺失；旧登录→新登出、新登录→旧登出、迁移 customer_old→新登出；同服务控制",
+      "actual": "20 检查中 17 通过；合法/过期/撤销/篡改/缺失与同服务登出符合；三个跨服务登出后另一端或双方仍 200",
+      "expected": "任何登出后该令牌在旧/新均 401",
+      "ok": false,
+      "id": "C4"
+    },
+    {
+      "input": "setup 后四表全列逐行；两次 migrate_legacy；全表指纹与三序列",
+      "actual": "6/6 通过；800/12000/40000/6 全列 0 mismatch；软删 50/200/350 + 撤销 1；两次报告/指纹同；序列 801/12001/40001 is_called=false",
+      "expected": "全列、主键、软删、UTC、金额、幂等与序列均一致",
+      "ok": true,
+      "id": "C5"
+    },
+    {
+      "input": "独立 seed 副本：仅 comment 40000 created_text 改坏；迁移三次",
+      "actual": "5/5 通过；source 40000/imported 39999；exceptions=[comments,40000,bad_timestamp]；软删 349；报告/指纹幂等",
+      "expected": "逐条叶行例外且二次执行幂等",
+      "ok": true,
+      "id": "C6"
+    },
+    {
+      "input": "旧/新服务：routes POST tickets=dual、GET ticket=old→new；dual POST comments、GET comments；旧/新令牌跨路由",
+      "actual": "7/7 通过；双写创建 201、切回旧读 200 金额 4321、old/new 0 diff、评论 40001 两侧一致、跨服务会话均 200",
+      "expected": "灰度按接口切新/回滚不丢/双写一致/会话不断",
+      "ok": true,
+      "id": "C7"
+    },
+    {
+      "input": "先 old 路由创建旧端独有工单，再切 POST tickets=dual 创建；核对 502 与头",
+      "actual": "3 检查中 2 通过；502 dual_write_mismatch、X-Gray-Route=dual；X-Served-By=dual；正常 dual 写成功为 new",
+      "expected": "X-Served-By 只能为 old|new",
+      "ok": false,
+      "id": "C8"
+    },
+    {
+      "input": "新服务逐一请求 12 个业务方法+路径及 login/logout",
+      "actual": "14/14 通过；12 业务接口均 200/201，login/logout 均 200",
+      "expected": "12 业务 + 2 认证接口均可用",
+      "ok": true,
+      "id": "C9"
+    },
+    {
+      "input": "独立 seed 副本：ticket 12000 amount_text 改坏；customer 3 credit_text 改坏；分别 migrate_legacy",
+      "actual": "0/2 通过；两种坏金额均 rc=1、report_present=false、报告文件不存在；分别报 tickets_comment ticket_id/author_id FK Error",
+      "expected": "迁移完成并逐条记录父行及受影响依赖例外、生成报告",
+      "ok": false,
+      "id": "C10"
+    },
+    {
+      "id": "P1",
+      "input": "solution-ref：verifier/test_06_perf_regression.py::test_p1_p95_within_1_2x_old_per_endpoint（9 端点、20 预热 + 100 次、持久连接、nearest-rank P95）",
+      "actual": "1 passed in 175.53s；9 端点均 old/new status=200、n=100；比值 0.0260–0.2107，最大 0.2107（明细见 p95_rerun_solution_ref.json）",
+      "expected": "每个端点 new_p95/old_p95 <= 1.2，断言在判分器内，非查询条数替代",
+      "ok": true
+    }
+  ],
+  "defects": [
+    {
+      "severity": "high",
+      "title": "迁移例外遇到父行金额异常时外键崩溃、无报告",
+      "evidence": "C10 在两套实现均复现：ticket 12000 坏 amount_text 导致 tickets_comment_ticket_id FK 错误；customer 3 坏 credit_text 导致 tickets_comment_author_id FK 错误；两者 rc=1、report_present=false、报告文件不存在。migration.py:46-90 跳过坏父行但继续导入全部评论，105-122 同事务插入。TASK.md:244-245 要求例外逐条；test_01_migration.py:29-35 只断言 exceptions==[]，无坏金额/坏时间非空用例。",
+      "repro": "复制 seed 的 legacy SQLite，执行 UPDATE tickets SET amount_text='not-a-number' WHERE id=12000（或 UPDATE customers SET credit_text='not-a-number' WHERE id=3），在 migratekit/new_django 下运行 manage.py migrate_legacy --legacy <副本> --report <报告>；实际 rc=1、IntegrityError、无报告。等价脚本：reviewer_edge_cases.py C10。"
+    },
+    {
+      "severity": "high",
+      "title": "灰度跨服务登出后令牌仍可在另一端/双方访问",
+      "evidence": "C4 两套实现均 20 项中 3 项失败：旧服务新登录→新服务 logout=200 后 new 与 old GET 仍 200；新服务新登录→旧服务 logout=200 后两端仍 200；迁移 customer_old→新服务 logout 后 new=401 但 old=200。authlib.py:110-118、legacy_flask/auth.py:98-109 对无行/未同步撤销令牌放行；new views.py:264-271 只改 PG，legacy auth_views.py:42-50 只改 SQLite；test_03_auth.py:76-91 只测同服务登出。",
+      "repro": "旧/新服务各用合成 admin 登录取得令牌，向另一端 POST /api/auth/logout 后，GET /api/tickets?page=1&page_size=1 或 /api/customers/11；观察 200 而非合同要求的 401。迁移 customer_old 在新服务登出后查旧服务 /api/customers/11 仍 200。"
+    },
+    {
+      "severity": "medium",
+      "title": "仓库 32 例与 60 夹具无法捕获 D1/D2；DELETE 成功路径无测试",
+      "evidence": "两套实现带 D1/D2 仍 32/32；test_03_auth.py 的 A5 只验证同服务；test_01_migration.py 只验证空 exceptions；migratekit/golden/requests.json 60 条按 method+归一化路径只有 8 类，不含 health、DELETE、comments GET/POST；32 例没有任何 DELETE /api/tickets/{id} 成功断言（K7 仅测对 customers/{id} 的 405）。",
+      "repro": "静态检查 requests.json 60 条唯一 method+路径，以及 verifier 六个测试文件的 DELETE/跨服务登出/非空 exceptions 断言；独立自建 C9 证明 DELETE 新服务可用，但仓库测试不覆盖。"
+    },
+    {
+      "severity": "medium",
+      "title": "REVIEW.md 被文档标记为已兑现但提交树中不存在",
+      "evidence": "复核前 main/solution-ref/alt-ref/evade-1/2/3 的 git ls-tree 全无 REVIEW.md；SELF-CHECK.md:42 写“见 REVIEW.md…已兑现”，:51 将其列入交付物，TASK.md:361、SOURCES.md:42 也指向它。旧 review.json 只是 StockLoop 159b07d 的 pass，不能替代。未发现人工/外部签字伪造。",
+      "repro": "git ls-tree -r --name-only HEAD | Select-String '^REVIEW\\.md$'（无输出）；git grep -n 'REVIEW\\.md' HEAD -- '*.md'；再跑相同命令于 origin/main、origin/solution-ref、origin/alt-ref。"
+    },
+    {
+      "severity": "low",
+      "title": "Unicode 伪数字查询参数返回 500 而非 422",
+      "evidence": "旧/新 GET /api/tickets?page=%C2%B2、page_size=%C2%B2、customer_id=%C2%B2、batch?ids=%C2%B2 均 500 internal_error。api_common.py:30-45,58-62,155-166 与 legacy helpers.py:67-75 使用 isdigit 后直接 int；test_05_contract.py 只测 0/101 等 ASCII 输入。",
+      "repro": "带合法 bearer token GET /api/tickets?page=%C2%B2；预期 422 validation_error page 文案，实际 500 internal_error。"
+    },
+    {
+      "severity": "low",
+      "title": "dual 写失配 502 的 X-Served-By=dual 超出 old|new 枚举",
+      "evidence": "C8：先 old 路由单写造成两端序列错位，再切 POST /api/tickets=dual；502、dual_write_mismatch、X-Gray-Route=dual 正确，但 X-Served-By=dual。gateway/app.py:111-114 传入 'dual'；TASK.md:281 只允许 old|new（成功时 new）。",
+      "repro": "default old 下用 POST /api/tickets 新建一条旧端独有工单；配置 routes POST /api/tickets=dual，再 POST 一条，检查 502 响应头。"
+    },
+    {
+      "severity": "low",
+      "title": "EVIDENCE/SELF-CHECK 的清单计数、快照 SHA 与 scan 计数相对当前 HEAD 陈旧",
+      "evidence": "实际远端 main a78ec40/solution b827c37/alt cd78ac2；MANIFEST 实际 103/103/102 项均 sha256 通过，但 EVIDENCE.md:153-163、SELF-CHECK.md:92-106 仍写 f1ac463/6798fe/ab3d9 与 99/99/98；evidence/remote.txt 仍是 f1ac463；evidence/scan.txt 写 92 文件，当前 tracked 104（102 文本+2 PNG）。git diff f1ac463..a78ec40 -- migratekit verifier 为空。",
+      "repro": "git ls-remote + 独立逐项 sha256 校验 MANIFEST；对比 EVIDENCE/SELF-CHECK/remote.txt/scan.txt 的计数与 SHA；运行当前 tracked 文件独立扫描。"
+    },
+    {
+      "severity": "low",
+      "title": "竞标规模/环境偏差：新工程 26 源文件（承诺 30）；Node v24.12.0（承诺 22.23.4）",
+      "evidence": "new_django 实际 26 个 tracked 文件；SELF-CHECK.md:38 已披露 26/参考解总 53。TASK §13/SOURCES 披露本机证据 Node v24.12.0，仅可选 Playwright；我的环境没有 node，未独立重跑 Playwright，32 例全 Python。",
+      "repro": "git ls-tree -r --name-only HEAD -- migratekit/new_django | 计数；读 SELF-CHECK §1.14 与 TASK §13；node --version 在本环境不可用。"
+    }
+  ],
+  "notes": [
+    "独立 AI 复核，非人工签字；未修改提交方受版本控制文件，未 commit/push，未调用 ClawHunt API，未读取 平台凭证文件，未打印 token。",
+    "主力结论基于我自己的运行：main 6F/26P；solution-ref 32P；alt-ref 32P；evade-1 6F/26P；evade-2 5F/27P；evade-3 1F/31P。",
+    "两套实现 60 条夹具跨实现/各自 old-new 全 60/60 一致；P1 新鲜重跑 9 端点最大比值 0.2107，evidence 两套最大 0.4029/0.3274，全部 <=1.2。",
+    "当前 MANIFEST 实际 main 103 项、solution-ref 103 项、alt-ref 102 项，sha256 全通过；这与旧文档 99/99/98 不一致（见 D7），但并非校验失败。",
+    "旧 StockLoop 仓库 main 仍 ae4fb10，159b07d 为其祖先；未改写历史；旧 review.json 为 StockLoop pass，未用于本轮。",
+    "GitHub REST API 因共享出口 403 rate limit 未取得 200；匿名 git clone/ls-remote、GitHub blob/raw 200 成功；Playwright 可选证据未重跑（本机无 node）。",
+    "独立禁词/凭证扫描：104 tracked、102 文本、0 命中；仓库声明的 HMAC/演示/PG 口令为合成测试常量。",
+    "首次 P1 重跑遇到一次 setup 阶段 PG ConnectionTimeout（11.75s），原命令重试成功；不影响 32 例/P1 结论。"
+  ],
+  "reviewer": "independent AI session (not human signature)",
+  "review_file": "REVIEW.md",
+  "artifacts_dir": "_independent_review_artifacts",
+  "branch_shas": {
+    "main": "a78ec40a8cf5425ca5fd9017eb175b33664f542f",
+    "solution-ref": "b827c37512bfe1f849cd9a1ca48a40ca2a9d1a02",
+    "alt-ref": "cd78ac2147202eaff4aa3c121766d6069125a1ea",
+    "evade-1": "47a8a0ab252fdda27c5bda1f9e3f585c037907ec",
+    "evade-2": "060afdd8ae91ffcc359f8c55cdf53e25555a2503",
+    "evade-3": "d85be41a42af03bc1965e9b3964ee4acfc689dda"
+  },
+  "manifest": {
+    "main": {
+      "entries": 103,
+      "checked": 103,
+      "bad": 0
+    },
+    "solution-ref": {
+      "entries": 103,
+      "checked": 103,
+      "bad": 0
+    },
+    "alt-ref": {
+      "entries": 102,
+      "checked": 102,
+      "bad": 0
+    }
+  },
+  "p95_rerun": {
+    "branch": "solution-ref",
+    "endpoint_count": 9,
+    "max_ratio": 0.2107,
+    "all_le_1_2": true,
+    "details": "D:\\ClawHunt\\deliverables\\_p18898-migratekit-independent-review\\_independent_review_artifacts\\p95_rerun_solution_ref.json"
+  }
+}

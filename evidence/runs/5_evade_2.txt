@@ -1,4 +1,4 @@
-FFFF.F..........................                                         [100%]
+FFFF.FF.........................                                         [100%]
 ================================== FAILURES ===================================
 ________________________ test_m1_each_table_row_counts ________________________
 
@@ -17,7 +17,7 @@ ________________________ test_m1_each_table_row_counts ________________________
 E           AssertionError: ('comments', 39650, 40000)
 E           assert 39650 == 40000
 
-verifier\test_01_migration.py:40: AssertionError
+verifier\test_01_migration.py:41: AssertionError
 ___________________ test_m2_primary_key_sets_full_equality ____________________
 
     def test_m2_primary_key_sets_full_equality():
@@ -45,7 +45,7 @@ E             39655...
 E             
 E             ...Full output truncated (346 lines hidden), use '-vv' to show
 
-verifier\test_01_migration.py:57: AssertionError
+verifier\test_01_migration.py:58: AssertionError
 ___________________ test_m3_soft_deleted_records_preserved ____________________
 
     def test_m3_soft_deleted_records_preserved():
@@ -64,7 +64,7 @@ E
 E         Left contains 350 more items, first extra item: 39651
 E         Use -v to get more diff)
 
-verifier\test_01_migration.py:79: AssertionError
+verifier\test_01_migration.py:80: AssertionError
 ___________________ test_m4_timestamps_unified_utc_all_rows ___________________
 
     def test_m4_timestamps_unified_utc_all_rows():
@@ -97,7 +97,7 @@ ___________________ test_m4_timestamps_unified_utc_all_rows ___________________
 E       AssertionError: assert 39650 == 40000
 E        +  where 39650 = len([(1, datetime.datetime(2026, 2, 21, 7, 26, 42, tzinfo=zoneinfo.ZoneInfo(key='Asia/Shanghai'))), (2, datetime.datetime(...Asia/Shanghai'))), (6, datetime.datetime(2026, 1, 19, 14, 24, 21, tzinfo=zoneinfo.ZoneInfo(key='Asia/Shanghai'))), ...])
 
-verifier\test_01_migration.py:112: AssertionError
+verifier\test_01_migration.py:113: AssertionError
 ________________________ test_m6_second_run_idempotent ________________________
 
     def test_m6_second_run_idempotent():
@@ -123,14 +123,26 @@ ________________________ test_m6_second_run_idempotent ________________________
             assert called is False
 >           assert last == harness.scalar("SELECT MAX(id) FROM %s" % table) + 1 == next_id
 E           AssertionError: assert 40001 == (39650 + 1)
-E            +  where 39650 = <function scalar at 0x0000020B69CBD620>(('SELECT MAX(id) FROM %s' % 'tickets_comment'))
-E            +    where <function scalar at 0x0000020B69CBD620> = harness.scalar
+E            +  where 39650 = <function scalar at 0x000001EB4CA3D580>(('SELECT MAX(id) FROM %s' % 'tickets_comment'))
+E            +    where <function scalar at 0x000001EB4CA3D580> = harness.scalar
 
-verifier\test_01_migration.py:165: AssertionError
+verifier\test_01_migration.py:166: AssertionError
+___________________ test_d1_list_requests_normalized_equal ____________________
+
+    def test_d1_list_requests_normalized_equal():
+        """列表类：12 条夹具旧新一致；独立复核一次响应信封与列表项字段集合。"""
+        comp = tools.run_comparator("list")
+>       assert comp["returncode"] == 0, comp["stdout"][-1000:] + comp["stderr"][-1000:]
+E       AssertionError: {"equal": false, "total": 12, "equal_count": 11, "diffs": [{"id": "L11", "diffs": [{"path": "body.deleted_comments", "old": 350, "new": 0}]}]}
+E         
+E       assert 1 == 0
+
+verifier\test_02_dualrun.py:29: AssertionError
 =========================== short test summary info ===========================
 FAILED verifier/test_01_migration.py::test_m1_each_table_row_counts - Asserti...
 FAILED verifier/test_01_migration.py::test_m2_primary_key_sets_full_equality
 FAILED verifier/test_01_migration.py::test_m3_soft_deleted_records_preserved
 FAILED verifier/test_01_migration.py::test_m4_timestamps_unified_utc_all_rows
 FAILED verifier/test_01_migration.py::test_m6_second_run_idempotent - Asserti...
-5 failed, 27 passed in 180.51s (0:03:00)
+FAILED verifier/test_02_dualrun.py::test_d1_list_requests_normalized_equal - ...
+6 failed, 26 passed in 245.93s (0:04:05)
