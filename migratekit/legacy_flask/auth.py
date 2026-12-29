@@ -96,10 +96,17 @@ def verify_token(session, token, now=None):
     except Exception:
         return None, None
     row = session.get(AuthToken, payload.get("jti"))
-    if row is None or row.revoked_text:
-        return None, None
-    if int(row.customer_id) != int(payload["sub"]):
-        return None, None
+    if kind == "old":
+        # 旧服务签发的 old 令牌必须能在旧库找到未撤销的行。
+        if row is None or row.revoked_text:
+            return None, None
+        if int(row.customer_id) != int(payload["sub"]):
+            return None, None
+    else:
+        # 灰度回滚：新服务签发的 new 令牌在旧库可能没有行；签名与过期已校验，这里允许通过。
+        # 若旧库存在同 jti 行则仍按撤销状态与用户归属校验。
+        if row is not None and (row.revoked_text or int(row.customer_id) != int(payload["sub"])):
+            return None, None
     user = session.get(Customer, int(payload["sub"]))
     if user is None or user.is_deleted:
         return None, None
