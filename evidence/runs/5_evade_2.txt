@@ -1,0 +1,136 @@
+FFFF.F..........................                                         [100%]
+================================== FAILURES ===================================
+________________________ test_m1_each_table_row_counts ________________________
+
+    def test_m1_each_table_row_counts():
+        """逐表全量行数：旧库 -> 新库源行全部导入，报告 source==imported。"""
+        report = harness.STATE["first_report"]["report"]
+        assert report is not None, harness.STATE["first_report"]["stderr"]
+        assert harness.STATE["first_report"]["returncode"] == 0
+        assert report["success"] is True
+        assert report["exceptions"] == [], "给定种子应零例外，逐条例外必须在这里列明"
+        for key, table in PG_TABLES.items():
+            src = len(_sqlite("SELECT 1 FROM %s" % ("auth_tokens" if key == "tokens" else key)))
+            dst = harness.scalar("SELECT COUNT(*) FROM %s" % table)
+            assert src == SOURCE_COUNTS[key], (key, src)
+>           assert dst == src, (key, dst, src)
+E           AssertionError: ('comments', 39650, 40000)
+E           assert 39650 == 40000
+
+verifier\test_01_migration.py:40: AssertionError
+___________________ test_m2_primary_key_sets_full_equality ____________________
+
+    def test_m2_primary_key_sets_full_equality():
+        """逐表主键集合全量相等；新表不存在旧集合之外的主键；金额求和与独立 oracle 一致。"""
+        report = harness.STATE["first_report"]["report"]
+        pairs = [
+            ("customers", "auth_tokens" if False else "customers", "id", "tickets_customer", "id"),
+            ("tickets", "tickets", "id", "tickets_ticket", "id"),
+            ("comments", "comments", "id", "tickets_comment", "id"),
+            ("tokens", "auth_tokens", "jti", "tickets_token", "jti"),
+        ]
+        for key, src_table, src_pk, dst_table, dst_pk in pairs:
+            src_ids = [r[src_pk] for r in _sqlite("SELECT %s FROM %s" % (src_pk, src_table))]
+            dst_ids = [r[0] for r in harness.fetchall("SELECT %s FROM %s" % (dst_pk, dst_table))]
+>           assert set(dst_ids) == set(src_ids), (key, len(set(dst_ids) - set(src_ids)), len(set(src_ids) - set(dst_ids)))
+E           AssertionError: ('comments', 0, 350)
+E           assert {1, 2, 3, 4, 5, 6, ...} == {1, 2, 3, 4, 5, 6, ...}
+E             
+E             Extra items in the right set:
+E             39651
+E             39652
+E             39653
+E             39654
+E             39655...
+E             
+E             ...Full output truncated (346 lines hidden), use '-vv' to show
+
+verifier\test_01_migration.py:57: AssertionError
+___________________ test_m3_soft_deleted_records_preserved ____________________
+
+    def test_m3_soft_deleted_records_preserved():
+        """软删记录全量保留：客户 50 + 工单 200 + 评论 350 = 600，另含旧令牌撤销状态。"""
+        c_src = sorted(r["id"] for r in _sqlite("SELECT id FROM customers WHERE is_deleted=1"))
+        t_src = sorted(r["id"] for r in _sqlite("SELECT id FROM tickets WHERE is_deleted=1"))
+        m_src = sorted(r["id"] for r in _sqlite("SELECT id FROM comments WHERE is_deleted=1"))
+        c_dst = sorted(r[0] for r in harness.fetchall("SELECT id FROM tickets_customer WHERE is_deleted"))
+        t_dst = sorted(r[0] for r in harness.fetchall("SELECT id FROM tickets_ticket WHERE is_deleted"))
+        m_dst = sorted(r[0] for r in harness.fetchall("SELECT id FROM tickets_comment WHERE is_deleted"))
+        assert c_src == c_dst and len(c_src) == 50
+        assert t_src == t_dst and len(t_src) == 200
+>       assert m_src == m_dst and len(m_src) == 350
+E       assert ([39651, 39652...5, 39656, ...] == []
+E         
+E         Left contains 350 more items, first extra item: 39651
+E         Use -v to get more diff)
+
+verifier\test_01_migration.py:79: AssertionError
+___________________ test_m4_timestamps_unified_utc_all_rows ___________________
+
+    def test_m4_timestamps_unified_utc_all_rows():
+        """时间统一 UTC：四个表逐行 compare 独立解析的 UTC 瞬时；列为 timestamptz。"""
+        for table in ("tickets_customer", "tickets_ticket", "tickets_comment"):
+            row = harness.fetchone("SELECT data_type FROM information_schema.columns WHERE table_name=%s "
+                                   "AND column_name='created_at'", (table,))
+            assert row and row[0] == "timestamp with time zone", (table, row)
+        row = harness.fetchone("SELECT data_type FROM information_schema.columns WHERE table_name='tickets_token' "
+                               "AND column_name='issued_at'")
+        assert row and row[0] == "timestamp with time zone"
+    
+        def utc(dt):
+            return dt.astimezone(timezone.utc).replace(microsecond=0)
+    
+        customers = harness.fetchall("SELECT id, created_at FROM tickets_customer")
+        src_c = {r["id"]: tools.parse_legacy_time(r["created_text"]) for r in _sqlite("SELECT id, created_text FROM customers")}
+        assert len(customers) == 800
+        for cid, created in customers:
+            assert utc(created) == src_c[cid], cid
+        tickets = harness.fetchall("SELECT id, created_at, updated_at FROM tickets_ticket")
+        src_t = {r["id"]: (tools.parse_legacy_time(r["created_text"]), tools.parse_legacy_time(r["updated_text"]))
+                 for r in _sqlite("SELECT id, created_text, updated_text FROM tickets")}
+        assert len(tickets) == 12000
+        for tid, created, updated in tickets:
+            assert (utc(created), utc(updated)) == src_t[tid], tid
+        comments = harness.fetchall("SELECT id, created_at FROM tickets_comment")
+        src_m = {r["id"]: tools.parse_legacy_time(r["created_text"]) for r in _sqlite("SELECT id, created_text FROM comments")}
+>       assert len(comments) == 40000
+E       AssertionError: assert 39650 == 40000
+E        +  where 39650 = len([(1, datetime.datetime(2026, 2, 21, 7, 26, 42, tzinfo=zoneinfo.ZoneInfo(key='Asia/Shanghai'))), (2, datetime.datetime(...Asia/Shanghai'))), (6, datetime.datetime(2026, 1, 19, 14, 24, 21, tzinfo=zoneinfo.ZoneInfo(key='Asia/Shanghai'))), ...])
+
+verifier\test_01_migration.py:112: AssertionError
+________________________ test_m6_second_run_idempotent ________________________
+
+    def test_m6_second_run_idempotent():
+        """二次执行幂等：重跑 migrate_legacy 后报告一致，四表全表指纹逐字节一致。"""
+        before = {t: tools.table_snapshot(table, pk) for t, (table, pk) in {
+            "customers": ("tickets_customer", "id"), "tickets": ("tickets_ticket", "id"),
+            "comments": ("tickets_comment", "id"), "tokens": ("tickets_token", "jti")}.items()}
+        second = harness.run_migrate_legacy()
+        assert second["returncode"] == 0, second["stderr"][-1500:]
+        assert second["report"] is not None
+        assert second["report"] == harness.STATE["first_report"]["report"]
+        assert second["report"]["exceptions"] == []
+        after = {t: tools.table_snapshot(table, pk) for t, (table, pk) in {
+            "customers": ("tickets_customer", "id"), "tickets": ("tickets_ticket", "id"),
+            "comments": ("tickets_comment", "id"), "tokens": ("tickets_token", "jti")}.items()}
+        assert before == after
+        # 序列已重置到 MAX(id)+1 且尚未调用（下一次插入与旧库 max+1 分配保持一致）。
+        expected = {"tickets_customer_id_seq": ("tickets_customer", 801),
+                    "tickets_ticket_id_seq": ("tickets_ticket", 12001),
+                    "tickets_comment_id_seq": ("tickets_comment", 40001)}
+        for seq, (table, next_id) in expected.items():
+            last, called = harness.fetchone("SELECT last_value, is_called FROM %s" % seq)
+            assert called is False
+>           assert last == harness.scalar("SELECT MAX(id) FROM %s" % table) + 1 == next_id
+E           AssertionError: assert 40001 == (39650 + 1)
+E            +  where 39650 = <function scalar at 0x0000020B69CBD620>(('SELECT MAX(id) FROM %s' % 'tickets_comment'))
+E            +    where <function scalar at 0x0000020B69CBD620> = harness.scalar
+
+verifier\test_01_migration.py:165: AssertionError
+=========================== short test summary info ===========================
+FAILED verifier/test_01_migration.py::test_m1_each_table_row_counts - Asserti...
+FAILED verifier/test_01_migration.py::test_m2_primary_key_sets_full_equality
+FAILED verifier/test_01_migration.py::test_m3_soft_deleted_records_preserved
+FAILED verifier/test_01_migration.py::test_m4_timestamps_unified_utc_all_rows
+FAILED verifier/test_01_migration.py::test_m6_second_run_idempotent - Asserti...
+5 failed, 27 passed in 180.51s (0:03:00)

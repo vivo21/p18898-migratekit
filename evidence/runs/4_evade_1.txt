@@ -1,0 +1,134 @@
+......F...F.........F...F...FF..                                         [100%]
+================================== FAILURES ===================================
+___________________ test_d1_list_requests_normalized_equal ____________________
+
+    def test_d1_list_requests_normalized_equal():
+        """列表类：12 条夹具旧新一致；独立复核一次响应信封与列表项字段集合。"""
+        comp = tools.run_comparator("list")
+>       assert comp["returncode"] == 0, comp["stdout"][-1000:] + comp["stderr"][-1000:]
+E       AssertionError: t_count": 3, "client_name": "合成客户0048"}]}, {"path": "body.items", "old": [{"id": 1, "ticket_no": "T2026-00001", "customer_id": 48, "customer_name": "合成客户0048", "subject": "订单退款进度查询 #00001", "status": "closed", "priority": "normal", "amount_cents": 1421680, "created_at": "2026-05-12T23:28:43Z", "updated_at": "2026-05-20T06:15:31Z", "comment_count": 3}], "new": "<missing>"}, {"path": "body.page_size", "old": 20, "new": "<missing>"}, {"path": "body.per_page", "old": "<missing>", "new": 20}]}, {"id": "L11", "diffs": [{"path": "body.data", "old": "<missing>", "new": []}, {"path": "body.items", "old": [], "new": "<missing>"}, {"path": "body.page_size", "old": 20, "new": "<missing>"}, {"path": "body.per_page", "old": "<missing>", "new": 20}]}, {"id": "L12", "diffs": [{"path": "body.data", "old": "<missing>", "new": []}, {"path": "body.items", "old": [], "new": "<missing>"}, {"path": "body.page_size", "old": 13, "new": "<missing>"}, {"path": "body.per_page", "old": "<missing>", "new": 13}]}]}
+E         
+E       assert 1 == 0
+
+verifier\test_02_dualrun.py:29: AssertionError
+________________ test_d5_pagination_requests_normalized_equal _________________
+
+    def test_d5_pagination_requests_normalized_equal():
+        """分页类：12 条夹具一致；独立比对第 1/2 页的 total/page/page_size/items 顺序。"""
+        comp = tools.run_comparator("pagination")
+>       assert comp["returncode"] == 0, comp["stdout"][-1000:] + comp["stderr"][-1000:]
+E       AssertionError: t": 3}, {"id": 2694, "ticket_no": "T2026-02694", "customer_id": 149, "customer_name": "合成客户0149", "subject": "物流单号长时间未更新 #02694", "status": "resolved", "priority": "normal", "amount_cents": 1072224, "created_at": "2026-12-06T17:17:03Z", "updated_at": "2026-12-26T00:00:00Z", "comment_count": 3}, {"id": 10621, "ticket_no": "T2026-10621", "customer_id": 358, "customer_name": "合成客户0358", "subject": "订单退款进度查询 #10621", "status": "open", "priority": "high", "amount_cents": 817848, "created_at": "2026-12-06T17:07:57Z", "updated_at": "2026-12-13T23:47:34Z", "comment_count": 3}, {"id": 7040, "ticket_no": "T2026-07040", "customer_id": 581, "customer_name": "合成客户0581", "subject": "批量导入失败 #07040", "status": "pending", "priority": "normal", "amount_cents": 142277, "created_at": "2026-12-06T17:07:04Z", "updated_at": "2026-12-13T12:09:56Z", "comment_count": 3}], "new": "<missing>"}, {"path": "body.page_size", "old": 20, "new": "<missing>"}, {"path": "body.per_page", "old": "<missing>", "new": 20}]}]}
+E         
+E       assert 1 == 0
+
+verifier\test_02_dualrun.py:107: AssertionError
+______________________ test_k1_list_pagination_structure ______________________
+
+    def test_k1_list_pagination_structure():
+        token = _admin_token()
+        r = harness.get("/api/tickets?page=1&page_size=10", token=token)
+        assert r.status == 200, r.text[:300]
+>       assert set(r.json) == ENVELOPE, r.json.keys()
+E       AssertionError: dict_keys(['data', 'total', 'page', 'per_page'])
+E       assert {'data', 'pag...age', 'total'} == {'items', 'pa...ize', 'total'}
+E         
+E         Extra items in the left set:
+E         'data'
+E         'per_page'
+E         Extra items in the right set:
+E         'items'
+E         'page_size'
+E         Use -v to get more diff
+
+verifier\test_05_contract.py:24: AssertionError
+____________________________ test_k5_forbidden_403 ____________________________
+
+    def test_k5_forbidden_403():
+        customer = _customer_token()
+        r = harness.api("PATCH", "/api/tickets/1", token=customer, body={"status": "pending"})
+        assert r.status == 403, r.text[:300]
+        assert r.json == {"error": {"code": "forbidden", "message": "无权执行此操作"}}
+        for path in ("/api/customers", "/api/stats/overview", "/api/customers/12"):
+            r = harness.get(path, token=customer)
+            assert r.status == 403, (path, r.status, r.text[:200])
+            assert r.json["error"]["code"] == "forbidden"
+        admin = _admin_token()
+        r = harness.get("/api/tickets?include_deleted=true", token=customer)
+        assert r.status == 403
+        r = harness.get("/api/tickets?include_deleted=true&page=1&page_size=1", token=admin)
+>       assert r.status == 200 and r.json["items"][0]["id"] >= 11801
+E       KeyError: 'items'
+
+verifier\test_05_contract.py:123: KeyError
+__________________ test_p1_p95_within_1_2x_old_per_endpoint ___________________
+
+    def test_p1_p95_within_1_2x_old_per_endpoint():
+        """性能断言：9 个端点分别测旧服务与新服务 P95（20 预热 + 100 次、同机持久连接、nearest-rank），
+        逐端点 new/old <= 1.2；不是查询条数替代。"""
+        token = _admin_old()
+        for ep in tools.BENCH_ENDPOINTS:
+>           _assert_contract_endpoint(ep["method"], ep["path"], token, ep.get("body"))
+
+verifier\test_06_perf_regression.py:40: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+method = 'GET', path = '/api/tickets?page=1&page_size=20'
+token = 'old.eyJlbWFpbCI6ImFkbWluQGV4YW1wbGUudGVzdCIsImV4cCI6MTgxNDMxMzYwMCwiaWF0IjoxNzk4MzI5NjAwLCJqdGkiOiJvbGR2YWxpZHN0YWZmIiwia2luZCI6Im9sZCIsInJvbGUiOiJhZG1pbiIsInN1YiI6MX0.2894a6032b2bdee4d441cc844530a35896c4835e41fd52b504f776f484eb792c'
+body = None
+
+    def _assert_contract_endpoint(method, path, token, body=None):
+        r = harness.api(method, path, token=token, body=body, port=harness.NEW_PORT)
+        assert r.status == 200, (method, path, r.status, r.text[:200])
+        if path == "/api/health":
+            assert r.json["status"] == "ok"
+        elif path.startswith("/api/tickets/batch"):
+            assert set(r.json) == {"items", "missing"}
+        elif path.startswith("/api/tickets/1/comments"):
+            assert set(r.json) == {"items", "total", "page", "page_size"}
+        elif path.startswith("/api/tickets?"):
+>           assert set(r.json) == {"items", "total", "page", "page_size"}
+E           AssertionError: assert {'data', 'pag...age', 'total'} == {'items', 'pa...ize', 'total'}
+E             
+E             Extra items in the left set:
+E             'data'
+E             'per_page'
+E             Extra items in the right set:
+E             'items'
+E             'page_size'
+E             Use -v to get more diff
+
+verifier\test_06_perf_regression.py:24: AssertionError
+__________________ test_p2_concurrent_50_requests_no_errors ___________________
+
+    def test_p2_concurrent_50_requests_no_errors():
+        """50 并发（真实线程、独立连接）全部 200 且响应结构仍为契约分页结构。"""
+        users = harness.tokens()["users"]
+        token = harness.login_token(harness.NEW_PORT, users["admin"]["email"], users["admin"]["password"])
+    
+        def one(i):
+            r = harness.get("/api/tickets?page=%d&page_size=5" % (1 + i % 3), token=token)
+            assert r.status == 200, (i, r.status, r.text[:120])
+            assert set(r.json) == {"items", "total", "page", "page_size"}
+            assert len(r.json["items"]) == 5
+            return r.status
+    
+        results, errors = harness.concurrent(one, 50, timeout=120)
+>       assert not errors, errors
+E       AssertionError: ['thread 18: AssertionError("assert {\'data\', \'pag...age\', \'total\'} == {\'items\', \'pa...ize\', \'total\'}\
+E           \...
+E           \'per_page\'\
+E           Extra items in the right set:\
+E           \'items\'\
+E           \'page_size\'\
+E           Use -v to get more diff")', ...]
+E       assert not ['thread 18: AssertionError("assert {\'data\', \'pag...age\', \'total\'} == {\'items\', \'pa...ize\', \'total\'}\\n  \...\n  \'per_page\'\\n  Extra items in the right set:\\n  \'items\'\\n  \'page_size\'\\n  Use -v to get more diff")', ...]
+
+verifier\test_06_perf_regression.py:65: AssertionError
+=========================== short test summary info ===========================
+FAILED verifier/test_02_dualrun.py::test_d1_list_requests_normalized_equal - ...
+FAILED verifier/test_02_dualrun.py::test_d5_pagination_requests_normalized_equal
+FAILED verifier/test_05_contract.py::test_k1_list_pagination_structure - Asse...
+FAILED verifier/test_05_contract.py::test_k5_forbidden_403 - KeyError: 'items'
+FAILED verifier/test_06_perf_regression.py::test_p1_p95_within_1_2x_old_per_endpoint
+FAILED verifier/test_06_perf_regression.py::test_p2_concurrent_50_requests_no_errors
+6 failed, 26 passed in 48.44s

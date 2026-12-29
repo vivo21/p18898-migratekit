@@ -1,0 +1,40 @@
+============================= test session starts =============================
+platform win32 -- Python 3.13.14, pytest-8.3.5, pluggy-1.7.0 -- D:\ClawHunt\deliverables\p18898-migratekit\.venv\Scripts\python.exe
+rootdir: D:\ClawHunt\deliverables\p18898-migratekit
+collecting ... collected 32 items
+
+verifier/test_01_migration.py::test_m1_each_table_row_counts PASSED
+verifier/test_01_migration.py::test_m2_primary_key_sets_full_equality PASSED
+verifier/test_01_migration.py::test_m3_soft_deleted_records_preserved PASSED
+verifier/test_01_migration.py::test_m4_timestamps_unified_utc_all_rows PASSED
+verifier/test_01_migration.py::test_m5_amounts_integer_cents_all_rows PASSED
+verifier/test_01_migration.py::test_m6_second_run_idempotent PASSED
+verifier/test_02_dualrun.py::test_d1_list_requests_normalized_equal PASSED
+verifier/test_02_dualrun.py::test_d2_detail_requests_normalized_equal PASSED
+verifier/test_02_dualrun.py::test_d3_create_requests_normalized_equal PASSED
+verifier/test_02_dualrun.py::test_d4_error_requests_normalized_equal_and_comparator_discriminates PASSED
+verifier/test_02_dualrun.py::test_d5_pagination_requests_normalized_equal PASSED
+verifier/test_03_auth.py::test_a1_legacy_old_token_accepted PASSED
+verifier/test_03_auth.py::test_a2_new_token_accepted PASSED
+verifier/test_03_auth.py::test_a3_legacy_password_hash_transparently_upgraded PASSED
+verifier/test_03_auth.py::test_a4_expired_and_tampered_tokens_rejected PASSED
+verifier/test_03_auth.py::test_a5_logout_invalidates_token PASSED
+verifier/test_04_gray.py::test_g1_per_endpoint_switch_to_new PASSED
+verifier/test_04_gray.py::test_g2_switch_back_to_old_without_data_loss PASSED
+verifier/test_04_gray.py::test_g3_dual_write_both_sides_consistent PASSED
+verifier/test_04_gray.py::test_g4_session_continuity_across_switch PASSED
+verifier/test_05_contract.py::test_k1_list_pagination_structure PASSED
+verifier/test_05_contract.py::test_k2_detail_fields_frozen PASSED
+verifier/test_05_contract.py::test_k3_create_returns_201_and_location PASSED
+verifier/test_05_contract.py::test_k4_validation_422_structure PASSED
+verifier/test_05_contract.py::test_k5_forbidden_403 PASSED
+verifier/test_05_contract.py::test_k6_not_found_404 PASSED
+verifier/test_05_contract.py::test_k7_method_not_allowed_405 PASSED
+verifier/test_05_contract.py::test_k8_batch_query_params PASSED
+verifier/test_06_perf_regression.py::test_p1_p95_within_1_2x_old_per_endpoint P95_BENCH {"limit": 1.2, "endpoints": [{"name": "GET /api/health", "method": "GET", "path": "/api/health", "old": {"status": 200, "n": 100, "p50_ms": 6.9922, "p95_ms": 31.3044, "mean_ms": 11.9577, "min_ms": 6.5972, "max_ms": 32.4511}, "new": {"status": 200, "n": 100, "p50_ms": 0.3903, "p95_ms": 0.4854, "mean_ms": 0.4027, "min_ms": 0.3832, "max_ms": 0.5518}, "ratio": 0.0155}, {"name": "GET /api/tickets", "method": "GET", "path": "/api/tickets?page=1&page_size=20", "old": {"status": 200, "n": 100, "p50_ms": 347.1987, "p95_ms": 444.9007, "mean_ms": 370.7595, "min_ms": 258.3253, "max_ms": 3514.24}, "new": {"status": 200, "n": 100, "p50_ms": 59.5641, "p95_ms": 85.2778, "mean_ms": 63.1975, "min_ms": 52.4812, "max_ms": 132.116}, "ratio": 0.1917}, {"name": "GET /api/tickets/{id}", "method": "GET", "path": "/api/tickets/1", "old": {"status": 200, "n": 100, "p50_ms": 10.2352, "p95_ms": 30.1096, "mean_ms": 11.9332, "min_ms": 6.7823, "max_ms": 35.4992}, "new": {"status": 200, "n": 100, "p50_ms": 3.0465, "p95_ms": 3.6966, "mean_ms": 3.0914, "min_ms": 2.6426, "max_ms": 4.0679}, "ratio": 0.1228}, {"name": "GET /api/tickets/batch", "method": "GET", "path": "/api/tickets/batch?ids=1,2,3,4,5", "old": {"status": 200, "n": 100, "p50_ms": 37.8591, "p95_ms": 57.3579, "mean_ms": 38.002, "min_ms": 21.7997, "max_ms": 62.9611}, "new": {"status": 200, "n": 100, "p50_ms": 3.4035, "p95_ms": 4.0654, "mean_ms": 3.4494, "min_ms": 2.8249, "max_ms": 4.2281}, "ratio": 0.0709}, {"name": "GET /api/tickets/{id}/comments", "method": "GET", "path": "/api/tickets/1/comments?page=1&page_size=20", "old": {"status": 200, "n": 100, "p50_ms": 9.8697, "p95_ms": 16.0582, "mean_ms": 10.3296, "min_ms": 6.6461, "max_ms": 32.2325}, "new": {"status": 200, "n": 100, "p50_ms": 3.3418, "p95_ms": 5.257, "mean_ms": 3.9171, "min_ms": 3.2118, "max_ms": 19.6132}, "ratio": 0.3274}, {"name": "GET /api/customers", "method": "GET", "path": "/api/customers?page=1&page_size=20", "old": {"status": 200, "n": 100, "p50_ms": 142.0673, "p95_ms": 174.9484, "mean_ms": 138.9469, "min_ms": 95.0374, "max_ms": 178.5118}, "new": {"status": 200, "n": 100, "p50_ms": 5.7799, "p95_ms": 7.0565, "mean_ms": 5.95, "min_ms": 5.4367, "max_ms": 8.8488}, "ratio": 0.0403}, {"name": "GET /api/customers/{id}", "method": "GET", "path": "/api/customers/11", "old": {"status": 200, "n": 100, "p50_ms": 28.6873, "p95_ms": 50.6813, "mean_ms": 34.3201, "min_ms": 26.4623, "max_ms": 69.8959}, "new": {"status": 200, "n": 100, "p50_ms": 4.0035, "p95_ms": 4.1987, "mean_ms": 4.0341, "min_ms": 3.9708, "max_ms": 4.4263}, "ratio": 0.0828}, {"name": "GET /api/stats/overview", "method": "GET", "path": "/api/stats/overview", "old": {"status": 200, "n": 100, "p50_ms": 766.5907, "p95_ms": 920.3513, "mean_ms": 749.6444, "min_ms": 475.6551, "max_ms": 1014.123}, "new": {"status": 200, "n": 100, "p50_ms": 13.2022, "p95_ms": 18.5691, "mean_ms": 14.5142, "min_ms": 12.2515, "max_ms": 21.1922}, "ratio": 0.0202}, {"name": "PATCH /api/tickets/{id}", "method": "PATCH", "path": "/api/tickets/1", "old": {"status": 200, "n": 100, "p50_ms": 15.0916, "p95_ms": 34.9702, "mean_ms": 18.0246, "min_ms": 9.7707, "max_ms": 39.383}, "new": {"status": 200, "n": 100, "p50_ms": 3.9681, "p95_ms": 4.8852, "mean_ms": 4.2251, "min_ms": 3.6932, "max_ms": 17.4688}, "ratio": 0.1397}]}
+PASSED
+verifier/test_06_perf_regression.py::test_p2_concurrent_50_requests_no_errors PASSED
+verifier/test_06_perf_regression.py::test_p3_health_check_200 PASSED
+verifier/test_06_perf_regression.py::test_p4_old_admin_page_login PASSED
+
+======================= 32 passed in 238.77s (0:03:58) ========================
