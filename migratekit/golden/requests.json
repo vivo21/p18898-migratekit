@@ -1,0 +1,672 @@
+{
+  "version": 1,
+  "count": 60,
+  "seed": 20261227,
+  "requests": [
+    {
+      "id": "L01",
+      "group": "list",
+      "method": "GET",
+      "path": "/api/tickets?page=1&page_size=20",
+      "headers": {
+        "Authorization": "Bearer ${ADMIN_OLD}"
+      },
+      "body": null
+    },
+    {
+      "id": "L02",
+      "group": "list",
+      "method": "GET",
+      "path": "/api/tickets?page=2&page_size=20",
+      "headers": {
+        "Authorization": "Bearer ${ADMIN_OLD}"
+      },
+      "body": null
+    },
+    {
+      "id": "L03",
+      "group": "list",
+      "method": "GET",
+      "path": "/api/tickets?status=open&page=1&page_size=10",
+      "headers": {
+        "Authorization": "Bearer ${ADMIN_OLD}"
+      },
+      "body": null
+    },
+    {
+      "id": "L04",
+      "group": "list",
+      "method": "GET",
+      "path": "/api/tickets?priority=high&page=1&page_size=10",
+      "headers": {
+        "Authorization": "Bearer ${ADMIN_OLD}"
+      },
+      "body": null
+    },
+    {
+      "id": "L05",
+      "group": "list",
+      "method": "GET",
+      "path": "/api/tickets?customer_id=11&page=1&page_size=10",
+      "headers": {
+        "Authorization": "Bearer ${ADMIN_OLD}"
+      },
+      "body": null
+    },
+    {
+      "id": "L06",
+      "group": "list",
+      "method": "GET",
+      "path": "/api/tickets?q=%E9%80%80%E6%AC%BE&page=1&page_size=10",
+      "headers": {
+        "Authorization": "Bearer ${ADMIN_OLD}"
+      },
+      "body": null
+    },
+    {
+      "id": "L07",
+      "group": "list",
+      "method": "GET",
+      "path": "/api/tickets?include_deleted=true&page=1&page_size=20",
+      "headers": {
+        "Authorization": "Bearer ${ADMIN_OLD}"
+      },
+      "body": null
+    },
+    {
+      "id": "L08",
+      "group": "list",
+      "method": "GET",
+      "path": "/api/tickets?page=1&page_size=5",
+      "headers": {
+        "Authorization": "Bearer ${CUSTOMER_OLD}"
+      },
+      "body": null
+    },
+    {
+      "id": "L09",
+      "group": "list",
+      "method": "GET",
+      "path": "/api/tickets?status=resolved&priority=low&page=2&page_size=7",
+      "headers": {
+        "Authorization": "Bearer ${ADMIN_OLD}"
+      },
+      "body": null
+    },
+    {
+      "id": "L10",
+      "group": "list",
+      "method": "GET",
+      "path": "/api/tickets?q=T2026-00001",
+      "headers": {
+        "Authorization": "Bearer ${ADMIN_OLD}"
+      },
+      "body": null
+    },
+    {
+      "id": "L11",
+      "group": "list",
+      "method": "GET",
+      "path": "/api/tickets?q=%E6%B2%A1%E6%9C%89%E8%AF%A5%E5%85%B3%E9%94%AE%E5%AD%97%E7%9A%84%E5%90%88%E6%88%90%E6%9F%A5%E8%AF%A2",
+      "headers": {
+        "Authorization": "Bearer ${ADMIN_OLD}"
+      },
+      "body": null
+    },
+    {
+      "id": "L12",
+      "group": "list",
+      "method": "GET",
+      "path": "/api/tickets?page=3&page_size=13&customer_id=12&status=closed",
+      "headers": {
+        "Authorization": "Bearer ${ADMIN_OLD}"
+      },
+      "body": null
+    },
+    {
+      "id": "D01",
+      "group": "detail",
+      "method": "GET",
+      "path": "/api/tickets/1",
+      "headers": {
+        "Authorization": "Bearer ${ADMIN_OLD}"
+      },
+      "body": null
+    },
+    {
+      "id": "D02",
+      "group": "detail",
+      "method": "GET",
+      "path": "/api/tickets/2",
+      "headers": {
+        "Authorization": "Bearer ${ADMIN_OLD}"
+      },
+      "body": null
+    },
+    {
+      "id": "D03",
+      "group": "detail",
+      "method": "GET",
+      "path": "/api/tickets/100",
+      "headers": {
+        "Authorization": "Bearer ${ADMIN_OLD}"
+      },
+      "body": null
+    },
+    {
+      "id": "D04",
+      "group": "detail",
+      "method": "GET",
+      "path": "/api/tickets/6000",
+      "headers": {
+        "Authorization": "Bearer ${CUSTOMER_OLD}"
+      },
+      "body": null
+    },
+    {
+      "id": "D05",
+      "group": "detail",
+      "method": "GET",
+      "path": "/api/tickets/11999",
+      "headers": {
+        "Authorization": "Bearer ${ADMIN_OLD}"
+      },
+      "body": null
+    },
+    {
+      "id": "D06",
+      "group": "detail",
+      "method": "GET",
+      "path": "/api/tickets/12000",
+      "headers": {
+        "Authorization": "Bearer ${ADMIN_OLD}"
+      },
+      "body": null
+    },
+    {
+      "id": "D07",
+      "group": "detail",
+      "method": "GET",
+      "path": "/api/tickets/12000?include_deleted=true",
+      "headers": {
+        "Authorization": "Bearer ${ADMIN_OLD}"
+      },
+      "body": null
+    },
+    {
+      "id": "D08",
+      "group": "detail",
+      "method": "GET",
+      "path": "/api/tickets/999999",
+      "headers": {
+        "Authorization": "Bearer ${ADMIN_OLD}"
+      },
+      "body": null
+    },
+    {
+      "id": "D09",
+      "group": "detail",
+      "method": "GET",
+      "path": "/api/tickets/1?include_deleted=true",
+      "headers": {
+        "Authorization": "Bearer ${CUSTOMER_OLD}"
+      },
+      "body": null
+    },
+    {
+      "id": "D10",
+      "group": "detail",
+      "method": "GET",
+      "path": "/api/tickets/11",
+      "headers": {
+        "Authorization": "Bearer ${AGENT_NEW}"
+      },
+      "body": null
+    },
+    {
+      "id": "D11",
+      "group": "detail",
+      "method": "GET",
+      "path": "/api/tickets/7500",
+      "headers": {
+        "Authorization": "Bearer ${ADMIN_OLD}"
+      },
+      "body": null
+    },
+    {
+      "id": "D12",
+      "group": "detail",
+      "method": "GET",
+      "path": "/api/tickets/3",
+      "headers": {
+        "Authorization": "Bearer ${ADMIN_OLD}"
+      },
+      "body": null
+    },
+    {
+      "id": "C01",
+      "group": "create",
+      "method": "POST",
+      "path": "/api/tickets",
+      "headers": {
+        "Authorization": "Bearer ${ADMIN_OLD}"
+      },
+      "body": {
+        "customer_id": 11,
+        "subject": "双跑夹具创建 #01",
+        "description": "合成双跑请求 #01",
+        "priority": "normal",
+        "amount_cents": 12345
+      }
+    },
+    {
+      "id": "C02",
+      "group": "create",
+      "method": "POST",
+      "path": "/api/tickets",
+      "headers": {
+        "Authorization": "Bearer ${ADMIN_OLD}"
+      },
+      "body": {
+        "customer_id": 12,
+        "subject": "双跑夹具创建 #02",
+        "description": "合成双跑请求 #02",
+        "priority": "high",
+        "amount_cents": 0
+      }
+    },
+    {
+      "id": "C03",
+      "group": "create",
+      "method": "POST",
+      "path": "/api/tickets",
+      "headers": {
+        "Authorization": "Bearer ${ADMIN_OLD}"
+      },
+      "body": {
+        "customer_id": 13,
+        "subject": "双跑夹具创建 #03",
+        "description": "合成双跑请求 #03",
+        "priority": "low",
+        "amount_cents": 999999
+      }
+    },
+    {
+      "id": "C04",
+      "group": "create",
+      "method": "POST",
+      "path": "/api/tickets",
+      "headers": {
+        "Authorization": "Bearer ${ADMIN_OLD}"
+      },
+      "body": {
+        "customer_id": 14,
+        "subject": "双跑夹具创建 #04",
+        "description": "合成双跑请求 #04",
+        "priority": "urgent",
+        "amount_cents": 100000
+      }
+    },
+    {
+      "id": "C05",
+      "group": "create",
+      "method": "POST",
+      "path": "/api/tickets",
+      "headers": {
+        "Authorization": "Bearer ${ADMIN_OLD}"
+      },
+      "body": {
+        "customer_id": 15,
+        "subject": "双跑夹具创建 #05",
+        "description": "合成双跑请求 #05",
+        "priority": "normal",
+        "amount_cents": 250
+      }
+    },
+    {
+      "id": "C06",
+      "group": "create",
+      "method": "POST",
+      "path": "/api/tickets",
+      "headers": {
+        "Authorization": "Bearer ${ADMIN_OLD}"
+      },
+      "body": {
+        "customer_id": 16,
+        "subject": "双跑夹具创建 #06",
+        "description": "合成双跑请求 #06",
+        "priority": "high",
+        "amount_cents": 50000
+      }
+    },
+    {
+      "id": "C07",
+      "group": "create",
+      "method": "POST",
+      "path": "/api/tickets",
+      "headers": {
+        "Authorization": "Bearer ${ADMIN_OLD}"
+      },
+      "body": {
+        "customer_id": 17,
+        "subject": "双跑夹具创建 #07",
+        "description": "合成双跑请求 #07",
+        "priority": "low",
+        "amount_cents": 1
+      }
+    },
+    {
+      "id": "C08",
+      "group": "create",
+      "method": "POST",
+      "path": "/api/tickets",
+      "headers": {
+        "Authorization": "Bearer ${ADMIN_OLD}"
+      },
+      "body": {
+        "customer_id": 18,
+        "subject": "双跑夹具创建 #08",
+        "description": "合成双跑请求 #08",
+        "priority": "normal",
+        "amount_cents": 123456789
+      }
+    },
+    {
+      "id": "E01",
+      "group": "error",
+      "method": "GET",
+      "path": "/api/tickets/999999",
+      "headers": {
+        "Authorization": "Bearer ${ADMIN_OLD}"
+      },
+      "body": null
+    },
+    {
+      "id": "E02",
+      "group": "error",
+      "method": "GET",
+      "path": "/api/tickets/12000",
+      "headers": {
+        "Authorization": "Bearer ${ADMIN_OLD}"
+      },
+      "body": null
+    },
+    {
+      "id": "E03",
+      "group": "error",
+      "method": "GET",
+      "path": "/api/customers/999999",
+      "headers": {
+        "Authorization": "Bearer ${ADMIN_OLD}"
+      },
+      "body": null
+    },
+    {
+      "id": "E04",
+      "group": "error",
+      "method": "GET",
+      "path": "/api/tickets?status=bad",
+      "headers": {
+        "Authorization": "Bearer ${ADMIN_OLD}"
+      },
+      "body": null
+    },
+    {
+      "id": "E05",
+      "group": "error",
+      "method": "GET",
+      "path": "/api/tickets?page=0",
+      "headers": {
+        "Authorization": "Bearer ${ADMIN_OLD}"
+      },
+      "body": null
+    },
+    {
+      "id": "E06",
+      "group": "error",
+      "method": "GET",
+      "path": "/api/tickets?page_size=101",
+      "headers": {
+        "Authorization": "Bearer ${ADMIN_OLD}"
+      },
+      "body": null
+    },
+    {
+      "id": "E07",
+      "group": "error",
+      "method": "GET",
+      "path": "/api/tickets/batch?ids=0",
+      "headers": {
+        "Authorization": "Bearer ${ADMIN_OLD}"
+      },
+      "body": null
+    },
+    {
+      "id": "E08",
+      "group": "error",
+      "method": "GET",
+      "path": "/api/tickets",
+      "headers": {},
+      "body": null
+    },
+    {
+      "id": "E09",
+      "group": "error",
+      "method": "GET",
+      "path": "/api/tickets",
+      "headers": {
+        "Authorization": "Bearer tampered-token-value"
+      },
+      "body": null
+    },
+    {
+      "id": "E10",
+      "group": "error",
+      "method": "POST",
+      "path": "/api/tickets",
+      "headers": {
+        "Authorization": "Bearer ${ADMIN_OLD}"
+      },
+      "body": {
+        "customer_id": 11,
+        "description": "x",
+        "priority": "normal",
+        "amount_cents": 1
+      }
+    },
+    {
+      "id": "E11",
+      "group": "error",
+      "method": "POST",
+      "path": "/api/tickets",
+      "headers": {
+        "Authorization": "Bearer ${ADMIN_OLD}"
+      },
+      "body": {
+        "customer_id": 11,
+        "subject": "s",
+        "description": "x",
+        "priority": "bad",
+        "amount_cents": 1
+      }
+    },
+    {
+      "id": "E12",
+      "group": "error",
+      "method": "POST",
+      "path": "/api/tickets",
+      "headers": {
+        "Authorization": "Bearer ${ADMIN_OLD}"
+      },
+      "body": {
+        "customer_id": 11,
+        "subject": "s",
+        "description": "x",
+        "priority": "normal",
+        "amount_cents": -1
+      }
+    },
+    {
+      "id": "E13",
+      "group": "error",
+      "method": "PATCH",
+      "path": "/api/tickets/1",
+      "headers": {
+        "Authorization": "Bearer ${ADMIN_OLD}"
+      },
+      "body": {}
+    },
+    {
+      "id": "E14",
+      "group": "error",
+      "method": "PATCH",
+      "path": "/api/tickets/1",
+      "headers": {
+        "Authorization": "Bearer ${CUSTOMER_OLD}"
+      },
+      "body": {
+        "status": "pending"
+      }
+    },
+    {
+      "id": "E15",
+      "group": "error",
+      "method": "GET",
+      "path": "/api/customers",
+      "headers": {
+        "Authorization": "Bearer ${CUSTOMER_OLD}"
+      },
+      "body": null
+    },
+    {
+      "id": "E16",
+      "group": "error",
+      "method": "GET",
+      "path": "/api/stats/overview",
+      "headers": {
+        "Authorization": "Bearer ${CUSTOMER_OLD}"
+      },
+      "body": null
+    },
+    {
+      "id": "P01",
+      "group": "pagination",
+      "method": "GET",
+      "path": "/api/tickets?page=1&page_size=10",
+      "headers": {
+        "Authorization": "Bearer ${ADMIN_OLD}"
+      },
+      "body": null
+    },
+    {
+      "id": "P02",
+      "group": "pagination",
+      "method": "GET",
+      "path": "/api/tickets?page=2&page_size=10",
+      "headers": {
+        "Authorization": "Bearer ${ADMIN_OLD}"
+      },
+      "body": null
+    },
+    {
+      "id": "P03",
+      "group": "pagination",
+      "method": "GET",
+      "path": "/api/tickets?page=50&page_size=10",
+      "headers": {
+        "Authorization": "Bearer ${ADMIN_OLD}"
+      },
+      "body": null
+    },
+    {
+      "id": "P04",
+      "group": "pagination",
+      "method": "GET",
+      "path": "/api/tickets?page=9999&page_size=10",
+      "headers": {
+        "Authorization": "Bearer ${ADMIN_OLD}"
+      },
+      "body": null
+    },
+    {
+      "id": "P05",
+      "group": "pagination",
+      "method": "GET",
+      "path": "/api/tickets?page=1&page_size=1",
+      "headers": {
+        "Authorization": "Bearer ${ADMIN_OLD}"
+      },
+      "body": null
+    },
+    {
+      "id": "P06",
+      "group": "pagination",
+      "method": "GET",
+      "path": "/api/tickets?page=1&page_size=100",
+      "headers": {
+        "Authorization": "Bearer ${ADMIN_OLD}"
+      },
+      "body": null
+    },
+    {
+      "id": "P07",
+      "group": "pagination",
+      "method": "GET",
+      "path": "/api/tickets?page=3&page_size=7",
+      "headers": {
+        "Authorization": "Bearer ${ADMIN_OLD}"
+      },
+      "body": null
+    },
+    {
+      "id": "P08",
+      "group": "pagination",
+      "method": "GET",
+      "path": "/api/tickets?status=open&page=2&page_size=9",
+      "headers": {
+        "Authorization": "Bearer ${ADMIN_OLD}"
+      },
+      "body": null
+    },
+    {
+      "id": "P09",
+      "group": "pagination",
+      "method": "GET",
+      "path": "/api/tickets?priority=low&page=1&page_size=3",
+      "headers": {
+        "Authorization": "Bearer ${ADMIN_OLD}"
+      },
+      "body": null
+    },
+    {
+      "id": "P10",
+      "group": "pagination",
+      "method": "GET",
+      "path": "/api/tickets?q=%E7%99%BB%E5%BD%95&page=1&page_size=5",
+      "headers": {
+        "Authorization": "Bearer ${ADMIN_OLD}"
+      },
+      "body": null
+    },
+    {
+      "id": "P11",
+      "group": "pagination",
+      "method": "GET",
+      "path": "/api/tickets?customer_id=11&page=1&page_size=10",
+      "headers": {
+        "Authorization": "Bearer ${ADMIN_OLD}"
+      },
+      "body": null
+    },
+    {
+      "id": "P12",
+      "group": "pagination",
+      "method": "GET",
+      "path": "/api/tickets?include_deleted=true&page=1&page_size=20",
+      "headers": {
+        "Authorization": "Bearer ${ADMIN_OLD}"
+      },
+      "body": null
+    }
+  ]
+}

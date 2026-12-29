@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><title>工单系统旧管理后台</title></head>
+<body>
+  <h1>旧管理后台登录</h1>
+  {% if error %}<p class="error">{{ error }}</p>{% endif %}
+  <form action="/admin/login" method="post">
+    <label>邮箱 <input type="email" name="email" required></label>
+    <label>密码 <input type="password" name="password" required></label>
+    <button type="submit">登录</button>
+  </form>
+</body>
+</html>

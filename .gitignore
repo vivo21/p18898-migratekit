@@ -1,0 +1,14 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+*.log
+.verifier-*.log
+.verifier-*.err
+migratekit/legacy_flask/legacy.sqlite3
+migratekit/legacy_flask/legacy_tokens.json
+var/
+.old.pid
+.new.pid
+coverage.xml
+*.err
