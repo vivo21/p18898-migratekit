@@ -107,7 +107,7 @@
       "id": "L11",
       "group": "list",
       "method": "GET",
-      "path": "/api/tickets?q=%E6%B2%A1%E6%9C%89%E8%AF%A5%E5%85%B3%E9%94%AE%E5%AD%97%E7%9A%84%E5%90%88%E6%88%90%E6%9F%A5%E8%AF%A2",
+      "path": "/api/stats/overview",
       "headers": {
         "Authorization": "Bearer ${ADMIN_OLD}"
       },
@@ -117,7 +117,7 @@
       "id": "L12",
       "group": "list",
       "method": "GET",
-      "path": "/api/tickets?page=3&page_size=13&customer_id=12&status=closed",
+      "path": "/api/customers?page=1&page_size=5",
       "headers": {
         "Authorization": "Bearer ${ADMIN_OLD}"
       },
@@ -227,7 +227,7 @@
       "id": "D11",
       "group": "detail",
       "method": "GET",
-      "path": "/api/tickets/7500",
+      "path": "/api/tickets/1/comments?page=1&page_size=5",
       "headers": {
         "Authorization": "Bearer ${ADMIN_OLD}"
       },
@@ -237,7 +237,7 @@
       "id": "D12",
       "group": "detail",
       "method": "GET",
-      "path": "/api/tickets/3",
+      "path": "/api/customers/11",
       "headers": {
         "Authorization": "Bearer ${ADMIN_OLD}"
       },
@@ -342,34 +342,25 @@
     {
       "id": "C07",
       "group": "create",
-      "method": "POST",
-      "path": "/api/tickets",
+      "method": "PATCH",
+      "path": "/api/tickets/2",
       "headers": {
         "Authorization": "Bearer ${ADMIN_OLD}"
       },
       "body": {
-        "customer_id": 17,
-        "subject": "双跑夹具创建 #07",
-        "description": "合成双跑请求 #07",
-        "priority": "low",
-        "amount_cents": 1
+        "status": "pending",
+        "priority": "urgent"
       }
     },
     {
       "id": "C08",
       "group": "create",
-      "method": "POST",
-      "path": "/api/tickets",
+      "method": "DELETE",
+      "path": "/api/tickets/11999",
       "headers": {
         "Authorization": "Bearer ${ADMIN_OLD}"
       },
-      "body": {
-        "customer_id": 18,
-        "subject": "双跑夹具创建 #08",
-        "description": "合成双跑请求 #08",
-        "priority": "normal",
-        "amount_cents": 123456789
-      }
+      "body": null
     },
     {
       "id": "E01",

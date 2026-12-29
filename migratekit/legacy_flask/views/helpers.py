@@ -13,6 +13,10 @@ from utils import fmt_utc, parse_amount_cents, parse_legacy_time
 STAFF = ("agent", "admin")
 
 
+def _ascii_digits(value):
+    return isinstance(value, str) and len(value) > 0 and all("0" <= c <= "9" for c in value)
+
+
 def err(status, code, message, fields=None):
     body = {"error": {"code": code, "message": message}}
     if fields is not None:
@@ -67,7 +71,7 @@ def read_json_object():
 def parse_int_param(name, raw, default, lo, hi, message):
     if raw is None:
         return default, None
-    if not isinstance(raw, str) or not raw.isdigit():
+    if not _ascii_digits(raw):
         return None, validation({name: message})
     val = int(raw)
     if val < lo or (hi is not None and val > hi):

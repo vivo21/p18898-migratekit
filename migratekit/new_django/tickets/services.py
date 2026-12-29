@@ -1,13 +1,9 @@
-"""查询注解与响应对象构造（供第二实现与统计复用；参考解使用 DRF Serializer 渲染）。"""
+"""响应对象构造与统计（第二实现复用；参考解用 DRF Serializer 渲染）。"""
 from django.db.models import Count, Q
 
 from .models import Comment, Customer, Ticket
 from .parsing import fmt_utc
-
-
-def annotate_tickets(qs):
-    return qs.select_related("customer").annotate(
-        comment_count=Count("comments", filter=Q(comments__is_deleted=False)))
+from .querysets import annotate_customers, annotate_tickets
 
 
 def ticket_item(t):
@@ -52,13 +48,6 @@ def comment_item(c):
         "is_internal": bool(c.is_internal),
         "created_at": fmt_utc(c.created_at),
     }
-
-
-def annotate_customers(qs):
-    return qs.annotate(
-        ticket_count=Count("tickets", filter=Q(tickets__is_deleted=False)),
-        open_ticket_count=Count("tickets", filter=Q(tickets__is_deleted=False, tickets__status="open")),
-    )
 
 
 def customer_item(c):

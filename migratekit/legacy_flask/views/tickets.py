@@ -8,7 +8,7 @@ from db import get_session
 from models import Comment, Customer, Ticket
 from utils import amount_text, fmt_utc, now_utc, parse_legacy_time
 from .helpers import (
-    STAFF, err, is_int, pagination, read_json_object, require_auth, ticket_detail, ticket_row, validation,
+    STAFF, _ascii_digits, err, is_int, pagination, read_json_object, require_auth, ticket_detail, ticket_row, validation,
 )
 
 bp = Blueprint("tickets", __name__)
@@ -56,7 +56,7 @@ def list_tickets():
     customer_raw = request.args.get("customer_id")
     customer_id = None
     if customer_raw is not None:
-        if not customer_raw.isdigit() or int(customer_raw) <= 0:
+        if not _ascii_digits(customer_raw) or int(customer_raw) <= 0:
             return validation({"customer_id": "customer_id 必须为正整数"})
         customer_id = int(customer_raw)
     q = request.args.get("q")
@@ -194,7 +194,7 @@ def batch_tickets():
     ids = []
     if ok:
         for p in parts:
-            if not p.isdigit() or int(p) <= 0:
+            if not _ascii_digits(p) or int(p) <= 0:
                 ok = False
                 break
             if int(p) not in ids:

@@ -1,68 +1,68 @@
-"""参考解：完整令牌兼容（旧 old 令牌 + 新 new 令牌、过期/篡改/撤销校验）与旧哈希透明升级支持。"""
+"""令牌兼容（old/new 双密钥、过期、行撤销、跨服务登出撤销表）、旧哈希透明升级支持。"""
 import base64
 import hashlib
 import hmac
 import json
+import os
 import uuid
 from datetime import timedelta
+from pathlib import Path
 
 from .models import Customer, Token
 from .parsing import fmt_utc, now_utc
+from .password import (
+    make_django_hash, make_legacy_hash, verify_django_hash, verify_legacy_hash, verify_password,
+)
 
 OLD_TOKEN_SECRET = "ticketkit-old-token-secret-20261227"
 NEW_TOKEN_SECRET = "ticketkit-new-token-secret-20261227"
 
 
-def make_legacy_hash(password, salt):
-    h = hashlib.pbkdf2_hmac("sha256", password.encode("utf-8"), salt.encode("utf-8"), 1000)
-    return "pbkdf2:sha256:1000$%s$%s" % (salt, h.hex())
+def _revoked_file():
+    env = os.environ.get("TICKETKIT_REVOKED_FILE")
+    if env:
+        return Path(env)
+    p = Path(__file__).resolve()
+    for parent in p.parents:
+        if (parent / "migratekit").is_dir() and (parent / "verifier").is_dir():
+            return parent / "var" / "revoked_jti.txt"
+    return p.parent / "revoked_jti.txt"
 
 
-def verify_legacy_hash(password, encoded):
+def _shared_revoked(jti):
     try:
-        method, salt, hexhash = encoded.split("$", 2)
-        _, algo, iters = method.split(":")
-        if algo != "sha256":
+        f = _revoked_file()
+        if not f.exists():
             return False
-        h = hashlib.pbkdf2_hmac("sha256", password.encode("utf-8"), salt.encode("utf-8"), int(iters))
-        return hmac.compare_digest(h.hex(), hexhash)
-    except Exception:
+        with open(f, "r", encoding="utf-8", errors="replace") as fh:
+            return any(line.strip() == str(jti) for line in fh)
+    except OSError:
         return False
 
 
-def verify_django_hash(password, encoded):
+def revoke_jti(jti):
+    """灰度期间旧/新服务共享的撤销表：登出即写，任一服务校验都拒绝该 jti。"""
     try:
-        algo, iters, salt, b64 = encoded.split("$", 3)
-        if algo != "pbkdf2_sha256":
-            return False
-        h = hashlib.pbkdf2_hmac("sha256", password.encode("utf-8"), salt.encode("utf-8"), int(iters))
-        return hmac.compare_digest(base64.b64encode(h).decode("ascii").strip(), b64)
-    except Exception:
-        return False
-
-
-def verify_password(password, encoded):
-    if not encoded:
-        return False
-    if encoded.startswith("pbkdf2_sha256$"):
-        return verify_django_hash(password, encoded)
-    if encoded.startswith("pbkdf2:sha256:"):
-        return verify_legacy_hash(password, encoded)
-    return False
-
-
-def make_django_hash(password):
-    from django.contrib.auth.hashers import make_password
-    return make_password(password, hasher="pbkdf2_sha256")
+        f = _revoked_file()
+        f.parent.mkdir(parents=True, exist_ok=True)
+        if _shared_revoked(jti):
+            return
+        with open(f, "a", encoding="utf-8") as fh:
+            fh.write(str(jti) + "\n")
+            fh.flush()
+            os.fsync(fh.fileno())
+    except OSError:
+        pass
 
 
 def upgrade_if_needed(user, raw_password):
-    """旧密码哈希首次登录成功后透明升级为 Django PBKDF2；返回是否升级。"""
+    """旧 Werkzeug 哈希首次登录成功后透明升级为 Django PBKDF2；返回是否升级。"""
     if user.password_hash.startswith("pbkdf2:sha256:"):
         user.password_hash = make_django_hash(raw_password)
         user.save(update_fields=["password_hash"])
         return True
     return False
+
 
 
 def _b64(data):
@@ -79,7 +79,7 @@ def sign_token(kind, user_id, role, email, jti, iat, exp):
 
 
 def verify_token(token):
-    """旧 token 与新 token 都必须通过：签名、kind、exp、令牌行存在且未撤销、用户有效。"""
+    """旧/新令牌都校验签名、kind、exp、共享撤销表、令牌行（有则看撤销）与用户有效性。"""
     if not token or not isinstance(token, str):
         return None, None
     parts = token.split(".")
@@ -107,10 +107,11 @@ def verify_token(token):
             return None, None
     except Exception:
         return None, None
+    if _shared_revoked(payload.get("jti")):
+        return None, None
     row = Token.objects.filter(jti=payload.get("jti")).first()
     if kind == "old":
-        # 灰度期间旧服务在迁移后签发的 old 令牌在新库可能还没有行；签名与过期已校验。
-        # 若新库存在同 jti 行（迁移来的令牌或新服务登出时落的撤销行），仍按撤销状态校验。
+        # 迁移后旧服务新签发的 old 令牌在新库可能无行；签名/过期/共享撤销已校验。
         if row is not None and (row.revoked_at is not None or int(row.customer_id) != int(payload["sub"])):
             return None, None
     else:
