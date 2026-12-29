@@ -1,0 +1,580 @@
+{
+  "verdict": "pass",
+  "round": 2,
+  "commit_sha": "c04d59f603ec3d00a1d5fd54bbd1e5cea001e904",
+  "reviewed_at": "2026-12-30T07:12:39+08:00",
+  "summary": "第2轮 pass：第1轮8项缺陷全部关闭，无高/中阻塞。main 精确 6 failed/26 passed（红集 M6,A3,K7,K8,P1,P3），solution-ref 与 alt-ref 各 32 passed；自建10组115检查两套全过，60夹具 all strict 两套60/60且跨实现60/60，fresh reconcile两套全对平，P1最大比值0.1694/0.1608，cust11 cascade 111例外独立复现，旧StockLoop历史未改写。仅1项低阶文档文案问题（C08实为404），及最终REVIEW文件集成条件。",
+  "scope": [
+    "第1轮报告/合同 bid 178698/#6222；main c04d59f、solution c8c97a9、alt 90f905c、evade 498ed4a/11c728a/be10ff4",
+    "六分支完整32例；两套自建C1-C10（115检查）；两套60夹具 all strict 与跨实现响应比较",
+    "两套 fresh reconcile、两个 P1 重跑、111例外场景、额外登出矩阵、DELETE成功旧/新等价",
+    "MANIFEST 逐项 sha256、补丁 apply check、匿名 clone/blob/raw/API、独立扫描、旧 StockLoop 历史"
+  ],
+  "checked_commits": {
+    "main": "c04d59f603ec3d00a1d5fd54bbd1e5cea001e904",
+    "main_code_snapshot": "95a4d2d503047a0cddea71332aae1b2f839578a6",
+    "solution-ref": "c8c97a9af1569ff31cb07009e60ce5c4ead7f94d",
+    "solution-ref_code_snapshot": "8a6996e6aab1d1f4eea890a545d34d8fa8c452cf",
+    "alt-ref": "90f905cec980e826f82a6202083809f80a034389",
+    "alt-ref_code_snapshot": "8901e3d5d10a641110b5be19748536f317d98a5e",
+    "evade-1": "498ed4a71c9abd810ba5bf37044a876d1cf2656c",
+    "evade-2": "11c728afea0221704281ea6f7c4f551a66698e84",
+    "evade-3": "be10ff459d19539041e503f5b01d7c82f358849a"
+  },
+  "commands": [
+    {
+      "cmd": ".venv\\Scripts\\python.exe -m pytest verifier -q -p no:cacheprovider",
+      "cwd": "D:\\ClawHunt\\deliverables\\_p18898-migratekit-independent-review-r2\\_main",
+      "tail": "6 failed, 26 passed in 45.48s",
+      "red_set": [
+        "M6",
+        "A3",
+        "K7",
+        "K8",
+        "P1",
+        "P3"
+      ]
+    },
+    {
+      "cmd": ".venv\\Scripts\\python.exe -m pytest verifier -q -p no:cacheprovider",
+      "cwd": "D:\\ClawHunt\\deliverables\\_p18898-migratekit-independent-review-r2\\_branches\\solution-ref",
+      "tail": "32 passed in 282.56s (0:04:42)",
+      "red_set": []
+    },
+    {
+      "cmd": ".venv\\Scripts\\python.exe -m pytest verifier -q -p no:cacheprovider",
+      "cwd": "D:\\ClawHunt\\deliverables\\_p18898-migratekit-independent-review-r2\\_branches\\alt-ref",
+      "tail": "32 passed in 251.79s (0:04:11)",
+      "red_set": []
+    },
+    {
+      "cmd": ".venv\\Scripts\\python.exe -m pytest verifier -q -p no:cacheprovider",
+      "cwd": "D:\\ClawHunt\\deliverables\\_p18898-migratekit-independent-review-r2\\_branches\\evade-1",
+      "tail": "7 failed, 25 passed in 66.65s (0:01:06)",
+      "red_set": [
+        "D1",
+        "D5",
+        "K1",
+        "K3",
+        "K5",
+        "P1",
+        "P2"
+      ]
+    },
+    {
+      "cmd": ".venv\\Scripts\\python.exe -m pytest verifier -q -p no:cacheprovider",
+      "cwd": "D:\\ClawHunt\\deliverables\\_p18898-migratekit-independent-review-r2\\_branches\\evade-2",
+      "tail": "6 failed, 26 passed in 255.31s (0:04:15)",
+      "red_set": [
+        "M1",
+        "M2",
+        "M3",
+        "M4",
+        "M6",
+        "D1"
+      ]
+    },
+    {
+      "cmd": ".venv\\Scripts\\python.exe -m pytest verifier -q -p no:cacheprovider",
+      "cwd": "D:\\ClawHunt\\deliverables\\_p18898-migratekit-independent-review-r2\\_branches\\evade-3",
+      "tail": "1 failed, 31 passed in 215.08s (0:03:35)",
+      "red_set": [
+        "D4"
+      ]
+    },
+    {
+      "cmd": "python -X utf8 _artifacts\\reviewer_edge_cases.py <solution-ref> <artifacts>",
+      "cwd": "D:\\ClawHunt\\deliverables\\_p18898-migratekit-independent-review-r2\\_branches\\solution-ref",
+      "tail": "{\"case_count\": 10, \"passed_cases\": 10, \"failed_cases\": 0}; 115 checks",
+      "red_set": []
+    },
+    {
+      "cmd": "python -X utf8 _artifacts\\reviewer_edge_cases.py <alt-ref> <alt_edge>",
+      "cwd": "D:\\ClawHunt\\deliverables\\_p18898-migratekit-independent-review-r2\\_branches\\alt-ref",
+      "tail": "{\"case_count\": 10, \"passed_cases\": 10, \"failed_cases\": 0}; 115 checks",
+      "red_set": []
+    },
+    {
+      "cmd": "python -X utf8 _artifacts\\run_dualrun_all.py <solution-ref> <dualrun_all_solution-ref.json>",
+      "cwd": "D:\\ClawHunt\\deliverables\\_p18898-migratekit-independent-review-r2\\_branches\\solution-ref",
+      "tail": "{\"equal\":true,\"total\":60,\"equal_count\":60,\"diffs\":[]}; CLI_RC=0",
+      "red_set": []
+    },
+    {
+      "cmd": "python -X utf8 _artifacts\\run_dualrun_all.py <alt-ref> <dualrun_all_alt-ref.json>",
+      "cwd": "D:\\ClawHunt\\deliverables\\_p18898-migratekit-independent-review-r2\\_branches\\alt-ref",
+      "tail": "{\"equal\":true,\"total\":60,\"equal_count\":60,\"diffs\":[]}; CLI_RC=0",
+      "red_set": []
+    },
+    {
+      "cmd": ".venv\\Scripts\\python.exe -X utf8 _artifacts\\capture_fixture_responses.py <branch> <responses.json> (both branches)",
+      "cwd": "D:\\ClawHunt\\deliverables\\_p18898-migratekit-independent-review-r2",
+      "tail": "each count=60; cross/old-new all 60/60 equal, diff_rows=[]",
+      "red_set": []
+    },
+    {
+      "cmd": "python evidence/tools/reconcile.py --label <label>-independent --out-dir <artifacts> (both branches)",
+      "cwd": "D:\\ClawHunt\\deliverables\\_p18898-migratekit-independent-review-r2\\_branches\\<branch>",
+      "tail": "both rc=0; all_pk=True all_soft=True report_eq=True fp_eq=True exc=[]",
+      "red_set": []
+    },
+    {
+      "cmd": ".venv\\Scripts\\python.exe -m pytest verifier/test_06_perf_regression.py::test_p1_p95_within_1_2x_old_per_endpoint -q -s -p no:cacheprovider",
+      "cwd": "D:\\ClawHunt\\deliverables\\_p18898-migratekit-independent-review-r2\\_branches\\solution-ref",
+      "tail": "1 passed in 182.39s; max ratio 0.1694",
+      "red_set": []
+    },
+    {
+      "cmd": ".venv\\Scripts\\python.exe -m pytest verifier/test_06_perf_regression.py::test_p1_p95_within_1_2x_old_per_endpoint -q -s -p no:cacheprovider",
+      "cwd": "D:\\ClawHunt\\deliverables\\_p18898-migratekit-independent-review-r2\\_branches\\alt-ref",
+      "tail": "1 passed in 187.87s; max ratio 0.1608",
+      "red_set": []
+    },
+    {
+      "cmd": "python independent manifest check over MANIFEST.sha256 (six branches)",
+      "cwd": "D:\\ClawHunt\\deliverables\\_p18898-migratekit-independent-review-r2",
+      "tail": "main 111/111 bad=0; solution 111/111; alt 110/110; evade each 71/71",
+      "red_set": []
+    },
+    {
+      "cmd": "git apply --check solution/fix.patch; git apply --check alt/fix.patch; git apply --check evidence/evasion/evade-{1,2,3}.patch",
+      "cwd": "D:\\ClawHunt\\deliverables\\_p18898-migratekit-independent-review-r2",
+      "tail": "all rc=0",
+      "red_set": []
+    },
+    {
+      "cmd": "python -X utf8 _artifacts\\run_cascade_customer11.py <solution-ref> <artifacts>",
+      "cwd": "D:\\ClawHunt\\deliverables\\_p18898-migratekit-independent-review-r2\\_branches\\solution-ref",
+      "tail": "migration_rc=0; exceptions=111; source=imported+exceptions all True; restore_rc=0",
+      "red_set": []
+    },
+    {
+      "cmd": "anonymous git ls-remote/clone + GitHub blob/raw/API probes for c04d59f",
+      "cwd": "D:\\ClawHunt\\deliverables\\_p18898-migratekit-independent-review-r2",
+      "tail": "clone ok; blob/raw/repo API/commit API all 200",
+      "red_set": []
+    },
+    {
+      "cmd": "python independent forbidden-term/credential scan over git ls-files",
+      "cwd": "D:\\ClawHunt\\deliverables\\_p18898-migratekit-independent-review-r2\\_main",
+      "tail": "tracked=112, text=110, forbidden_hits=[], credential_pattern_hits=[]",
+      "red_set": []
+    },
+    {
+      "cmd": "old StockLoop ls-remote + history clone merge-base checks",
+      "cwd": "D:\\ClawHunt\\deliverables\\_p18898-migratekit-independent-review-r2",
+      "tail": "main=ae4fb10a5223; 159b07d ancestor rc=0; ae4fb10 ancestor rc=0",
+      "red_set": []
+    }
+  ],
+  "self_made_cases": [
+    {
+      "id": "C1",
+      "input": "旧/新：page=9999；ASCII 非法 page/page_size/status/priority/customer_id/q/include_deleted；page、page_size、customer_id、ids 使用 %C2%B2",
+      "actual": "30/30；越界 page=9999 返回 200 空 items、total=11800；全部非法参数 422 且 fields 指定键；四种 ² 参数均 422 非 500",
+      "expected": "越界 200 空；非法参数 422 对应 fields；Unicode 伪数字 422",
+      "ok": true
+    },
+    {
+      "id": "C2",
+      "input": "旧/新 POST /api/tickets：空对象、布尔/空白/非字符串/超上界；raw {bad、[1,2]",
+      "actual": "8/8；422 error 结构含 code/message/fields，字段文案正确；坏 JSON/非对象 400 bad_request",
+      "expected": "422 fields 与 400 语义",
+      "ok": true
+    },
+    {
+      "id": "C3",
+      "input": "旧/新 GET batch：7,3,99999,7,1；50/51 原始项含重复；1,2, / 1,,2 / 0 / -1 / abc",
+      "actual": "16/16；items=[7,3,1]、missing=[99999]；50 去重保首 49 项；51/非法均 422 ids 文案",
+      "expected": "顺序/去重/1–50 上限与 422",
+      "ok": true
+    },
+    {
+      "id": "C4",
+      "input": "旧/新 seed old/new/agent、过期/撤销/篡改/缺失；旧登录→新登出、新登录→旧登出、迁移 customer_old→新登出；同服务控制",
+      "actual": "20/20；合法 200、过期/撤销/篡改/缺失 401；全部跨服务登出后 new/old 均 401；控制组同服务 401",
+      "expected": "任何登出后旧/新两端均 401",
+      "ok": true
+    },
+    {
+      "id": "C5",
+      "input": "四表全列 800/12000/40000/6；两次 migrate_legacy；四表指纹与三序列",
+      "actual": "6/6；全列 0 mismatch；软删 50/200/350 + 撤销 1；两次报告/指纹一致；序列 801/12001/40001 is_called=false",
+      "expected": "全列、软删、UTC、金额、幂等与序列一致",
+      "ok": true
+    },
+    {
+      "id": "C6",
+      "input": "独立 seed 副本：comment 40000 created_text 改坏；迁移三次",
+      "actual": "5/5；rc=0；exceptions=[comments,40000,bad_timestamp]；source 40000/imported 39999；三次报告/指纹一致",
+      "expected": "叶子例外逐条且幂等",
+      "ok": true
+    },
+    {
+      "id": "C7",
+      "input": "灰度：POST tickets=dual、GET ticket=old→new；dual POST comments、GET comments 走 new；旧/新会话跨路由",
+      "actual": "7/7；双写 201、切回旧读金额 4321、old/new 0 diff、评论 40001 两侧一致、跨服务会话均 200",
+      "expected": "切新/回滚不丢/双写一致/会话不断",
+      "ok": true
+    },
+    {
+      "id": "C8",
+      "input": "先 old 独有写，再切 POST tickets=dual 制造错位；核对 502 与头",
+      "actual": "3/3；502 dual_write_mismatch、X-Gray-Route=dual、X-Served-By=new",
+      "expected": "X-Served-By 只能 old|new",
+      "ok": true
+    },
+    {
+      "id": "C9",
+      "input": "新服务 12 业务 + login/logout；DELETE 后普通 GET、include_deleted=true、batch",
+      "actual": "17/17；14 接口均按契约 200/201；DELETE 200 后普通读 404、include_deleted=true 200/is_deleted=true、batch 排除且 missing 正确",
+      "expected": "12+2 接口与软删后读/批量规则",
+      "ok": true
+    },
+    {
+      "id": "C10",
+      "input": "独立 seed 副本：ticket 12000 bad amount_text / customer 3 bad credit_text；各迁移并二次执行",
+      "actual": "3/3；ticket rc=0、4 例外、PG 800/11999/39997/6；customer rc=0、446 例外、PG 799/12000/39555/6；均 source=imported+exceptions、二次报告/指纹一致",
+      "expected": "父行坏金额不崩溃、子行逐条例外、四表 sum 成立、幂等",
+      "ok": true
+    },
+    {
+      "id": "P1",
+      "input": "solution-ref 与 alt-ref：test_p1_p95_within_1_2x_old_per_endpoint（9 端点；重端点 100、轻端点 250、PATCH 5×(10+40) 中位 P95）",
+      "actual": "两套各 1 passed；solution 最大比值 0.1694，alt 最大 0.1608；9 端点均 status=200；PATCH 两侧 rounds=5、n=200",
+      "expected": "逐端点 new/old P95 <=1.2，硬断言在判分器内，非查询条数替代",
+      "ok": true
+    }
+  ],
+  "round1_defects": [
+    {
+      "id": "D1",
+      "severity": "high",
+      "status": "closed",
+      "title": "迁移坏父行外键崩溃、无报告",
+      "evidence": "C10 两套 3/3；ticket 12000 -> 4 exceptions/PG 799/11999/39997/6；customer 3 -> 446 exceptions/PG 799/12000/39555/6；二次报告/指纹一致；M6 两套通过；customer 11 场景独立复现 111 条例外。"
+    },
+    {
+      "id": "D2",
+      "severity": "high",
+      "status": "closed",
+      "title": "跨服务登出后令牌仍可访问",
+      "evidence": "A5 四种组合两套通过；C4 20/20；额外同服务/跨服务登出探测 after 均 [401,401]；默认无 env 时旧/新撤销文件路径一致。"
+    },
+    {
+      "id": "D3",
+      "severity": "medium",
+      "status": "closed",
+      "title": "32 例/60 夹具缺 D1/D2/DELETE 成功覆盖",
+      "evidence": "M6 加级联、A5 4 组合、K3 PATCH/DELETE 成功+软删规则、K4/K8 Unicode；仍 32 例；60 夹具扩至 stats/customers/comments/customer detail/PATCH/DELETE；all strict 两套 60/60；evade 红集更新。"
+    },
+    {
+      "id": "D4",
+      "severity": "medium",
+      "status": "closed_round1_scope",
+      "title": "REVIEW.md 缺位却标已兑现",
+      "evidence": "evidence/review/REVIEW-round1.md 与 review-round1.json 为真实第 1 轮 fail 报告；SELF-CHECK/TASK/EVIDENCE 写第 1 轮 fail→修复→第 2 轮。最终 r2 文件须由提交方在最终文档提交纳入。"
+    },
+    {
+      "id": "D5",
+      "severity": "low",
+      "status": "closed",
+      "title": "Unicode 伪数字参数 500",
+      "evidence": "C1 30/30；page/page_size/customer_id/ids 的 %C2%B2 旧/新均 422；K4/K8 断言通过。"
+    },
+    {
+      "id": "D6",
+      "severity": "low",
+      "status": "closed",
+      "title": "502 X-Served-By=dual 超枚举",
+      "evidence": "C8 3/3；502 的 X-Served-By=new；成功 dual 写/读仍为 new。"
+    },
+    {
+      "id": "D7",
+      "severity": "low",
+      "status": "closed",
+      "title": "MANIFEST/快照/scan 陈旧",
+      "evidence": "MANIFEST 实际 main 111、solution 111、alt 110，逐项 sha256 全通过；SELF-CHECK §9 计数一致；代码快照 diff 为空；独立扫描 110 文本 0 命中。"
+    },
+    {
+      "id": "D8",
+      "severity": "low",
+      "status": "closed",
+      "title": "新工程 26 文件、Node v24 偏差",
+      "evidence": "new_django 31、alt 30，新增模块都有 import 使用；evidence/versions 与 auth_playwright 写 Node v22.23.4/ok=true；本环境无 node，未重跑可选 Playwright。"
+    }
+  ],
+  "defects": [
+    {
+      "severity": "low",
+      "status": "open_nonblocking",
+      "title": "C08 夹具在文档中被描述为 DELETE 成功，实际为对已软删 11999 的 404",
+      "evidence": "TASK.md:271、EVIDENCE.md:106 写 create 组 6 创建 + PATCH 成功 + DELETE 成功；实际 C08=DELETE /api/tickets/11999，11999 是种子软删工单，旧/新均 404 工单不存在（我的 60 条响应抓取直接确认）。K3 已覆盖新服务 DELETE 成功；我另行比较旧/新成功 DELETE（id 12001）两侧 200 且归一化一致。",
+      "repro": "读取 migratekit/golden/requests.json 的 C08；或运行 group all 后查 C08 响应；或查种子软删范围 11801–12000 后再 DELETE 11999。功能不阻断，建议修正文案或换未软删 id。"
+    }
+  ],
+  "notes": [
+    "独立 AI 复核，非人工签字；未修改提交方受版本控制文件，未 commit/push；未调用 ClawHunt API，未读取 平台凭证文件，未打印 token。",
+    "第 2 轮最终集成条件：截至 c04d59f，顶层 REVIEW.md 与 evidence/review/REVIEW-round2.md、review-round2.json 尚未在提交树中；提交方须将本轮三份文件原样纳入最终文档/证据提交。第 1 轮 fail 报告已在树中。",
+    "evidence/scan.txt 写 scanned files=103，当前 tracked 112（110 文本+2 PNG）；提交方未附扫描脚本，口径不能确定。我独立扫描全部 110 文本 0 命中；未发现真实凭证/禁词，故不列为阻塞缺陷，建议最终文档注明口径或重算。",
+    "Node 22.23.4/Playwright 只做了证据文件与版本核对，我的环境没有 node，未独立重跑；32 例 P4 HTTP 登录独立通过。",
+    "P95 采样协议已按新合同改为重端点 100、轻端点 250、PATCH 5 轮×40 取中位 P95；阈值 1.2 未降低且我重跑两套最大 0.1694/0.1608，判分器硬断言仍在。",
+    "默认 TICKETKIT_REVOKED_FILE 未设置时，旧/新服务均解析到同一 var/revoked_jti.txt（我在 solution-ref 上直接调用 _revoked_file 验证）。",
+    "旧 StockLoop main 仍 ae4fb10a5223，159b07d 为其祖先；旧 review 未被冒用；新的 evidence/review/REVIEW-round1.md 是我第 1 轮 fail 报告的真实副本。",
+    "六分支工作树干净；所有端口 9001/8216/8217 在我复跑后释放。"
+  ],
+  "reviewer": "independent AI session (not human signature)",
+  "review_file": "REVIEW-round2.md",
+  "final_review_file": "REVIEW.md",
+  "manifests": {
+    "main": {
+      "entries": 111,
+      "checked": 111,
+      "bad": 0,
+      "missing": 0
+    },
+    "solution-ref": {
+      "entries": 111,
+      "checked": 111,
+      "bad": 0,
+      "missing": 0
+    },
+    "alt-ref": {
+      "entries": 110,
+      "checked": 110,
+      "bad": 0,
+      "missing": 0
+    },
+    "evade-1": {
+      "entries": 71,
+      "checked": 71,
+      "bad": 0,
+      "missing": 0
+    },
+    "evade-2": {
+      "entries": 71,
+      "checked": 71,
+      "bad": 0,
+      "missing": 0
+    },
+    "evade-3": {
+      "entries": 71,
+      "checked": 71,
+      "bad": 0,
+      "missing": 0
+    }
+  },
+  "p95_rerun": {
+    "solution_ref": {
+      "max_ratio": 0.1694,
+      "endpoints": [
+        {
+          "name": "GET /api/health",
+          "old_p95": 16.4661,
+          "new_p95": 0.4441,
+          "ratio": 0.027,
+          "old_n": 250,
+          "new_n": 250,
+          "old_rounds": null,
+          "new_rounds": null
+        },
+        {
+          "name": "GET /api/tickets",
+          "old_p95": 407.0155,
+          "new_p95": 8.0018,
+          "ratio": 0.0197,
+          "old_n": 100,
+          "new_n": 100,
+          "old_rounds": null,
+          "new_rounds": null
+        },
+        {
+          "name": "GET /api/tickets/{id}",
+          "old_p95": 21.7566,
+          "new_p95": 3.6856,
+          "ratio": 0.1694,
+          "old_n": 250,
+          "new_n": 250,
+          "old_rounds": null,
+          "new_rounds": null
+        },
+        {
+          "name": "GET /api/tickets/batch",
+          "old_p95": 46.3992,
+          "new_p95": 5.2484,
+          "ratio": 0.1131,
+          "old_n": 250,
+          "new_n": 250,
+          "old_rounds": null,
+          "new_rounds": null
+        },
+        {
+          "name": "GET /api/tickets/{id}/comments",
+          "old_p95": 28.6749,
+          "new_p95": 4.133,
+          "ratio": 0.1441,
+          "old_n": 250,
+          "new_n": 250,
+          "old_rounds": null,
+          "new_rounds": null
+        },
+        {
+          "name": "GET /api/customers",
+          "old_p95": 134.5755,
+          "new_p95": 7.7188,
+          "ratio": 0.0574,
+          "old_n": 100,
+          "new_n": 100,
+          "old_rounds": null,
+          "new_rounds": null
+        },
+        {
+          "name": "GET /api/customers/{id}",
+          "old_p95": 51.6816,
+          "new_p95": 5.7163,
+          "ratio": 0.1106,
+          "old_n": 250,
+          "new_n": 250,
+          "old_rounds": null,
+          "new_rounds": null
+        },
+        {
+          "name": "GET /api/stats/overview",
+          "old_p95": 612.6982,
+          "new_p95": 15.7014,
+          "ratio": 0.0256,
+          "old_n": 100,
+          "new_n": 100,
+          "old_rounds": null,
+          "new_rounds": null
+        },
+        {
+          "name": "PATCH /api/tickets/{id}",
+          "old_p95": 86.6909,
+          "new_p95": 5.4712,
+          "ratio": 0.0631,
+          "old_n": 200,
+          "new_n": 200,
+          "old_rounds": 5,
+          "new_rounds": 5
+        }
+      ]
+    },
+    "alt_ref": {
+      "max_ratio": 0.1608,
+      "endpoints": [
+        {
+          "name": "GET /api/health",
+          "old_p95": 30.3895,
+          "new_p95": 0.4151,
+          "ratio": 0.0137,
+          "old_n": 250,
+          "new_n": 250,
+          "old_rounds": null,
+          "new_rounds": null
+        },
+        {
+          "name": "GET /api/tickets",
+          "old_p95": 466.3204,
+          "new_p95": 6.8872,
+          "ratio": 0.0148,
+          "old_n": 100,
+          "new_n": 100,
+          "old_rounds": null,
+          "new_rounds": null
+        },
+        {
+          "name": "GET /api/tickets/{id}",
+          "old_p95": 30.1505,
+          "new_p95": 3.4356,
+          "ratio": 0.1139,
+          "old_n": 250,
+          "new_n": 250,
+          "old_rounds": null,
+          "new_rounds": null
+        },
+        {
+          "name": "GET /api/tickets/batch",
+          "old_p95": 48.9467,
+          "new_p95": 3.4697,
+          "ratio": 0.0709,
+          "old_n": 250,
+          "new_n": 250,
+          "old_rounds": null,
+          "new_rounds": null
+        },
+        {
+          "name": "GET /api/tickets/{id}/comments",
+          "old_p95": 25.5426,
+          "new_p95": 4.1062,
+          "ratio": 0.1608,
+          "old_n": 250,
+          "new_n": 250,
+          "old_rounds": null,
+          "new_rounds": null
+        },
+        {
+          "name": "GET /api/customers",
+          "old_p95": 159.9812,
+          "new_p95": 7.3657,
+          "ratio": 0.046,
+          "old_n": 100,
+          "new_n": 100,
+          "old_rounds": null,
+          "new_rounds": null
+        },
+        {
+          "name": "GET /api/customers/{id}",
+          "old_p95": 54.6736,
+          "new_p95": 8.4516,
+          "ratio": 0.1546,
+          "old_n": 250,
+          "new_n": 250,
+          "old_rounds": null,
+          "new_rounds": null
+        },
+        {
+          "name": "GET /api/stats/overview",
+          "old_p95": 753.2272,
+          "new_p95": 15.3891,
+          "ratio": 0.0204,
+          "old_n": 100,
+          "new_n": 100,
+          "old_rounds": null,
+          "new_rounds": null
+        },
+        {
+          "name": "PATCH /api/tickets/{id}",
+          "old_p95": 87.5097,
+          "new_p95": 5.6286,
+          "ratio": 0.0643,
+          "old_n": 200,
+          "new_n": 200,
+          "old_rounds": 5,
+          "new_rounds": 5
+        }
+      ]
+    }
+  },
+  "dualrun_all": {
+    "solution-ref": {
+      "equal": true,
+      "total": 60,
+      "equal_count": 60
+    },
+    "alt-ref": {
+      "equal": true,
+      "total": 60,
+      "equal_count": 60
+    }
+  },
+  "response_compare": {
+    "solution_ref_rows": 60,
+    "alt_ref_rows": 60,
+    "cross_new_equal": 60,
+    "cross_old_equal": 60,
+    "solution_old_new_equal": 60,
+    "alt_old_new_equal": 60,
+    "diff_rows": []
+  }
+}
