@@ -1,16 +1,11 @@
-"""参考解与新实现共用的鉴权、校验与查询参数解析（响应渲染由各视图自行完成）。"""
+"""鉴权、校验与查询参数解析（两套实现共用）。"""
 from django.db.models import Q
 
 from .authlib import verify_token
+from .constants import BATCH_MSG, PAGE_MSG, PRIORITIES, SIZE_MSG, STAFF, STATUSES
 from .exceptions import err, validation
-from .models import Customer, Ticket
-
-STAFF = ("agent", "admin")
-STATUSES = ("open", "pending", "resolved", "closed")
-PRIORITIES = ("low", "normal", "high", "urgent")
-PAGE_MSG = "page 必须为正整数"
-SIZE_MSG = "page_size 必须在 1 到 100 之间"
-BATCH_MSG = "ids 必须为 1 到 50 个逗号分隔的正整数"
+from .http import bearer_token, is_ascii_digits
+from .models import Customer
 
 
 def is_int(v):
@@ -18,8 +13,7 @@ def is_int(v):
 
 
 def authenticate(request, roles=None):
-    user, payload = verify_token(request.headers.get("Authorization", "")[7:].strip()
-                                if request.headers.get("Authorization", "").startswith("Bearer ") else None)
+    user, payload = verify_token(bearer_token(request))
     if user is None:
         return None, None, err(401, "unauthorized", "认证凭据无效")
     if roles is not None and user.role not in roles:
@@ -31,14 +25,14 @@ def parse_page(request):
     page_raw = request.GET.get("page")
     if page_raw is None:
         page = 1
-    elif not page_raw.isdigit() or int(page_raw) < 1:
+    elif not is_ascii_digits(page_raw) or int(page_raw) < 1:
         return None, None, validation({"page": PAGE_MSG})
     else:
         page = int(page_raw)
     size_raw = request.GET.get("page_size")
     if size_raw is None:
         size = 20
-    elif not size_raw.isdigit() or not (1 <= int(size_raw) <= 100):
+    elif not is_ascii_digits(size_raw) or not (1 <= int(size_raw) <= 100):
         return None, None, validation({"page_size": SIZE_MSG})
     else:
         size = int(size_raw)
@@ -57,7 +51,7 @@ def parse_ticket_query(request):
     params["priority"] = priority
     cid = request.GET.get("customer_id")
     if cid is not None:
-        if not cid.isdigit() or int(cid) <= 0:
+        if not is_ascii_digits(cid) or int(cid) <= 0:
             return None, validation({"customer_id": "customer_id 必须为正整数"})
         cid = int(cid)
     params["customer_id"] = cid
@@ -75,8 +69,6 @@ def parse_ticket_query(request):
 def apply_ticket_filters(qs, params, user):
     if not params["include_deleted"]:
         qs = qs.filter(is_deleted=False)
-    elif user.role not in STAFF:
-        return None, None
     if params["status"] is not None:
         qs = qs.filter(status=params["status"])
     if params["priority"] is not None:
@@ -86,7 +78,7 @@ def apply_ticket_filters(qs, params, user):
     if params["q"]:
         q = params["q"]
         qs = qs.filter(Q(subject__icontains=q) | Q(ticket_no__icontains=q))
-    return qs, None
+    return qs
 
 
 def validate_ticket_create(data):
@@ -160,7 +152,7 @@ def parse_ids(raw):
         return None, validation({"ids": BATCH_MSG})
     ids = []
     for p in parts:
-        if not p.isdigit() or int(p) <= 0:
+        if not is_ascii_digits(p) or int(p) <= 0:
             return None, validation({"ids": BATCH_MSG})
         if int(p) not in ids:
             ids.append(int(p))
