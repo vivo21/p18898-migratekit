@@ -6,8 +6,9 @@ from django.db import connection, transaction
 from django.db.models import Q
 
 from . import api_common as C
-from .authlib import issue_token, upgrade_if_needed, verify_password
+from .authlib import issue_token, revoke_jti, upgrade_if_needed, verify_password
 from .exceptions import err, json_response, read_json_object, validation
+from .health import HEALTH_PAYLOAD
 from .models import Comment, Customer, Ticket, Token
 from .parsing import now_utc
 from .services import (
@@ -42,7 +43,7 @@ def tickets_collection(request):
         if params["include_deleted"] and user.role not in C.STAFF:
             return err(403, "forbidden", "无权执行此操作")
         qs = annotate_tickets(Ticket.objects.all())
-        qs, _ = C.apply_ticket_filters(qs, params, user)
+        qs = C.apply_ticket_filters(qs, params, user)
         qs = qs.order_by("-created_at", "-id")
         total = qs.count()
         items = list(qs[(page - 1) * size: page * size])
@@ -221,7 +222,7 @@ def stats_overview(request):
 def health(request):
     if request.method != "GET":
         return _method_not_allowed()
-    return json_response({"status": "ok", "service": "ticketkit", "version": "1.0"})
+    return json_response(HEALTH_PAYLOAD)
 
 
 def login(request):
@@ -249,4 +250,5 @@ def logout(request):
     if e:
         return e
     Token.objects.filter(jti=payload["jti"], revoked_at__isnull=True).update(revoked_at=now_utc())
+    revoke_jti(payload["jti"])
     return json_response({"ok": True})

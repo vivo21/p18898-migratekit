@@ -70,6 +70,16 @@ def test_k3_create_returns_201_and_location():
     r2 = harness.get(loc, token=token)
     assert r2.status == 200 and r2.json["id"] == r.json["id"]
     assert r2.json["subject"] == "契约创建夹具"
+    # 同属 K3：创建后的 PATCH / DELETE 成功路径（契约 ⑤/⑥）与软删后可读规则。
+    r3 = harness.api("PATCH", loc, token=token, body={"status": "pending", "priority": "urgent"})
+    assert r3.status == 200, r3.text[:300]
+    assert r3.json["status"] == "pending" and r3.json["priority"] == "urgent"
+    assert set(r3.json) == DETAIL_KEYS
+    r4 = harness.api("DELETE", loc, token=token)
+    assert r4.status == 200 and r4.json == {"id": r.json["id"], "deleted": True}
+    assert harness.get(loc, token=token).status == 404
+    r5 = harness.get("/api/tickets?include_deleted=true&page=1&page_size=5", token=token)
+    assert r5.status == 200 and r.json["id"] in [it["id"] for it in r5.json["items"]]
 
 
 def test_k4_validation_422_structure():
@@ -105,6 +115,12 @@ def test_k4_validation_422_structure():
     assert r.status == 422 and "status" in r.json["error"]["fields"]
     r = harness.get("/api/tickets?page=0&page_size=101", token=token)
     assert r.status == 422 and set(r.json["error"]["fields"]) == {"page"}
+    # 非 ASCII 伪数字（上标²）不能当成合法整数后 int() 抛 500，必须 422 JSON。
+    for qs, field in (("page=%C2%B2", "page"), ("page_size=%C2%B2", "page_size"),
+                      ("customer_id=%C2%B2", "customer_id")):
+        r = harness.get("/api/tickets?" + qs, token=token)
+        assert r.status == 422, (qs, r.status, r.text[:200])
+        assert field in r.json["error"]["fields"]
 
 
 def test_k5_forbidden_403():
@@ -169,3 +185,5 @@ def test_k8_batch_query_params():
         assert r.json["error"]["fields"]["ids"] == "ids 必须为 1 到 50 个逗号分隔的正整数"
     r = harness.get("/api/tickets/batch", token=token)
     assert r.status == 422
+    r = harness.get("/api/tickets/batch?ids=%C2%B2", token=token)
+    assert r.status == 422 and "ids" in r.json["error"]["fields"]
