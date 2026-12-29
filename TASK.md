@@ -37,7 +37,7 @@
 | pytest | 8.3.5 |
 | tzdata | 2026.6 |
 | PostgreSQL | 17.6，`127.0.0.1:5433`，库名 `migratekit` |
-| Node（仅可选 Playwright 冒烟） | 本机实测 v24.12.0（竞标范围写 22.23.4，这是唯一版本偏差，见 §13） |
+| Node（仅可选 Playwright 冒烟） | 22.23.4（官方 win-x64 二进制实测；判分主流程为 Python） |
 
 - 数据库口令 `clawhunt123` 是本地合成开发常量（不是真实凭证）；连接参数可用
   `MIGRATEKIT_DB_HOST / PORT / USER / PASSWORD / NAME` 覆盖。
@@ -216,11 +216,14 @@ JSON：`email`（非空字符串，缺少 → `email 必填`，非法 → `email
 之后旧服务也要能校验升级后的哈希（灰度回滚兼容）。
 
 **B. POST /api/auth/logout**（已认证）
-把当前令牌的 `jti` 行写 `revoked_at`（幂等），成功 200 `{"ok":true}`；同一令牌再次调用 → 401。
+把当前令牌的 `jti` 行写 `revoked_at`（幂等），并把 `jti` 追加到**灰度共享撤销表**（`TICKETKIT_REVOKED_FILE`，
+默认 `<repo>/var/revoked_jti.txt`），成功 200 `{"ok":true}`；同一令牌再次调用 → 401。
+**跨服务登出**：旧/新两端任一端登出后，同一令牌在两端都必须 401（包括迁移来的 `old.` 令牌、旧服务登录签发的
+`old.` 令牌、新服务登录签发的 `new.` 令牌）；两端每次校验都读取该共享撤销表。
 
 令牌格式（旧/新共用结构，合成 HMAC 密钥）：`<kind>.<payload_b64>.<hmac_sha256_hex>`，
 `kind∈{old,new}`，payload 为 `{"sub","role","email","jti","iat","exp","kind"}`。
-- 校验：签名（按 kind 取对应密钥）、`payload.kind` 与前缀一致、`exp > now`；
+- 校验：签名（按 kind 取对应密钥）、`payload.kind` 与前缀一致、`exp > now`、`jti` 不在共享撤销表；
 - 令牌行存在性与撤销：`new.` 令牌必须在 `tickets_token` 中存在且 `revoked_at IS NULL` 且 `customer_id=sub`；
   `old.` 令牌若表中有同 `jti` 行则必须未撤销且归属一致，若表中无行（迁移后旧服务新签发）则按签名+过期放行；
 - 旧服务对 `new.` 令牌同理：旧库无行时按签名+过期放行，有行时校验撤销；
@@ -242,7 +245,10 @@ JSON：`email`（非空字符串，缺少 → `email 必填`，非法 → `email
 - **时间**：`created_text/updated_text/issued_text/expires_text/revoked_text` 解析为 UTC `timestamptz`；
   无时区文本按 `+08:00` 解释，`Z` 与 `±HH:MM` 按所给偏移；全部逐行与独立 oracle 相等。
 - **例外**：逐行解析失败的旧行不导入，但必须逐条写入报告 `exceptions`（`table`、`id`、`reason`：
-  `bad_amount` / `bad_timestamp`）；给定种子为例外 0 条（空数组即逐条解释为“无例外”）。
+  `bad_amount` / `bad_timestamp`）；因父行被跳过而无法导入的子行也必须逐条记录并继续迁移，不得触发外键崩溃：
+  `missing_parent_customer`（工单、令牌、评论作者）、`missing_parent_ticket`（评论）、`missing_parent_author`（评论）。
+  每张表满足 `source = imported + exceptions`（按表计数）；迁移命令以 0 退出并照常生成报告。
+  给定种子为例外 0 条（空数组即逐条解释为“无例外”）。
 - **报告键**（`json.dumps(..., sort_keys=True)`，无运行时间等非确定字段）：
 
 ```json
@@ -261,7 +267,9 @@ JSON：`email`（非空字符串，缺少 → `email 必填`，非法 → `email
 
 ## 6. 双跑比对器（`migratekit/comparer/dualrun.py`）
 
-- 60 条请求夹具在 `migratekit/golden/requests.json`：`list` 12、`detail` 12、`create` 8、`error` 16、`pagination` 12；
+- 60 条请求夹具在 `migratekit/golden/requests.json`：`list` 12（含 stats / customers 列表等只读接口）、
+  `detail` 12（含详情、评论列表、客户详情）、`create` 8（6 条创建 + PATCH 成功 + DELETE 成功）、
+  `error` 16、`pagination` 12；写入类夹具逐条交替请求旧/新以保持两库序列同步；
   请求头中的 `${ADMIN_OLD}/${CUSTOMER_OLD}/${AGENT_NEW}` 从 `legacy_tokens.json` 解析。
 - 对每条夹具分别请求旧服务与新服务（创建类逐条交替请求，保持两库序列同步），归一化后比较：
   `status`、`Content-Type` 主类型、`Location`、JSON 响应体（逐键逐值、数组按位置、长度）。
@@ -281,7 +289,7 @@ JSON：`email`（非空字符串，缺少 → `email 必填`，非法 → `email
 - 响应头：`X-Gray-Route: old|new|dual`、`X-Served-By: old|new`（dual 写/读成功时 served_by=`new`）。
 - `old`：转发旧服务；`new`：转发新服务；`dual`：GET 由新服务读；写（POST/PATCH/DELETE）依次写旧、写新，
   要求两侧状态码、响应体与 `Location` 一致；不一致返回 502
-  `{"error":{"code":"dual_write_mismatch","message":"双写响应不一致"}}`（`X-Gray-Route: dual`）。
+  `{"error":{"code":"dual_write_mismatch","message":"双写响应不一致"}}`（`X-Gray-Route: dual`、`X-Served-By: new`）。
 - 会话：网关不改写 `Authorization`；旧/新令牌按 §4.3 互相可验，切换路由后会话不断。
 - 双写期间两侧数据一致；切回 `old` 后此前双写的新建工单/评论在旧库可见，不丢数据。
 
@@ -292,9 +300,12 @@ JSON：`email`（非空字符串，缺少 → `email 必填`，非法 → `email
   `GET /api/tickets/batch?ids=1,2,3,4,5`、`GET /api/tickets/1/comments?page=1&page_size=20`、
   `GET /api/customers?page=1&page_size=20`、`GET /api/customers/11`、`GET /api/stats/overview`、
   `PATCH /api/tickets/1 {"priority":"normal"}`。
-- 方法：同一台机器，旧 9001 / 新 8216；每个端点先 20 次预热、再 100 次计时；客户端对每个服务复用一个
-  HTTP/1.1 持久连接（连接复用），nearest-rank 取 P95（`sorted[ceil(0.95*n)-1]`）；
-  记录的原始文件含 old/new 的 status、p50/p95/mean/min/max 与比值。
+- 方法：同一台机器，旧 9001 / 新 8216；客户端对每个服务复用 HTTP/1.1 持久连接，nearest-rank 取 P95
+  （`sorted[ceil(0.95*n)-1]`）。采样：`GET /api/tickets`、`GET /api/customers`、`GET /api/stats/overview`
+  各 20 预热 + 100 次；`GET /api/health`、`GET /api/tickets/{id}`、`GET /api/tickets/batch`、
+  `GET /api/tickets/{id}/comments`、`GET /api/customers/{id}` 各 20 预热 + 250 次；
+  `PATCH /api/tickets/{id}` 采用 5 轮独立样本 ×（10 预热 + 40 次），取 5 轮 P95 的中位数以抑制单次系统抖动。
+  记录的原始文件含 old/new 的 status、p50/p95/mean/min/max、轮次 P95（PATCH）与逐端点比值。
 - 硬性断言：**每个端点 new_p95 / old_p95 ≤ 1.2**；不是查询条数，也不能用查询条数替代。
 - 性能/回归组另含：50 并发（独立连接、真实线程）请求全部 200 且分页结构正确、健康检查 200、
   旧管理页 `/admin` → 表单登录 → `/admin/dashboard` 200 且含“旧管理后台 / 工单”。
@@ -318,11 +329,11 @@ JSON：`email`（非空字符串，缺少 → `email 必填`，非法 → `email
 
 | 组 | 文件 | 用例数 | 用例 |
 |---|---|---|---|
-| m 迁移 | `test_01_migration.py` | 6 | m1 逐表全量行数；m2 主键集合全量相等+金额求和；m3 软删全量保留；m4 时间 UTC 全表逐行；m5 金额整数分全表逐行；m6 二次执行幂等（报告+全表指纹+序列） |
-| d 双跑 | `test_02_dualrun.py` | 5 | d1 列表 12 条；d2 详情 12 条；d3 创建 8 条；d4 错误 16 条+比对器字段差异辨别力；d5 分页 12 条 |
-| a 认证 | `test_03_auth.py` | 5 | a1 旧 token 通过；a2 新 token 通过；a3 旧哈希透明升级（并回滚可验）；a4 过期/撤销/篡改/畸形拒绝；a5 登出失效 |
+| m 迁移 | `test_01_migration.py` | 6 | m1 逐表全量行数；m2 主键集合全量相等+金额求和；m3 软删全量保留；m4 时间 UTC 全表逐行；m5 金额整数分全表逐行；m6 二次执行幂等（报告+全表指纹+序列）+ 坏父行例外级联逐条解释（不因外键崩溃、每表 source=imported+exceptions、迁移可完成） |
+| d 双跑 | `test_02_dualrun.py` | 5 | d1 列表类 12 条（含只读 stats/customers 等）；d2 详情类 12 条（含详情/评论/客户详情）；d3 写操作类 8 条（6 创建+PATCH+DELETE）；d4 错误类 16 条+比对器字段差异辨别力；d5 分页 12 条 |
+| a 认证 | `test_03_auth.py` | 5 | a1 旧 token 通过；a2 新 token 通过；a3 旧哈希透明升级（并回滚可验）；a4 过期/撤销/篡改/畸形拒绝；a5 登出失效（含四种跨服务登出组合） |
 | g 灰度 | `test_04_gray.py` | 4 | g1 按接口切新；g2 切回旧不丢数据；g3 双写期间两侧一致；g4 切换后会话不断 |
-| k 契约 | `test_05_contract.py` | 8 | k1 列表分页结构；k2 详情 14 键；k3 创建 201+Location；k4 422 结构；k5 403；k6 404；k7 405；k8 批量参数与顺序 |
+| k 契约 | `test_05_contract.py` | 8 | k1 列表分页结构；k2 详情 14 键；k3 创建 201+Location 及 PATCH/DELETE 成功路径；k4 422 结构与伪数字 422；k5 403；k6 404；k7 405；k8 批量参数、顺序与伪数字 422 |
 | p 性能回归 | `test_06_perf_regression.py` | 4 | p1 9 端点 P95≤1.2；p2 50 并发无错；p3 健康检查 200；p4 旧管理页可登录 |
 
 固定执行顺序：`test_01_migration` → `test_02_dualrun` → `test_03_auth` → `test_04_gray` → `test_05_contract` → `test_06_perf_regression`
@@ -343,7 +354,9 @@ JSON：`email`（非空字符串，缺少 → `email 必填`，非法 → `email
 
 - 无前端页面（本题是后端迁移题；旧管理页为 Flask 服务端模板，工单未点名页面/截图）。
 - `auth_tokens` 迁移后 6 行；旧服务在迁移后新签发的 `old.` 令牌、新服务新签发的 `new.` 令牌在对方库中可能没有行，
-  按 §4.3 的灰度会话规则以签名+过期放行；已在源库存在的同 `jti` 行仍按撤销状态校验。
+  按 §4.3 的灰度会话规则以签名+过期放行；已在源库存在的同 `jti` 行仍按撤销状态校验；
+  登出通过两端共享的撤销表（`var/revoked_jti.txt`）保证跨服务立即失效（同一台机器/同一灰度环境）。
+- 迁移例外：坏父行被跳过时，引用它的子行不导入但逐条记 `missing_parent_*` 原因；不会静默丢行，也不会在给定种子产生例外。
 - 旧服务列表/统计/客户接口保留历史 N+1 与 Python 排序（这是旧实现），新实现通过
   `select_related`/`annotate`/聚合与 `CONN_MAX_AGE=None` 持久连接达到 P95 要求。
 - 双写只发生在网关 `dual` 模式；`old`/`new` 直连不做双写（题面范围内）。
@@ -356,6 +369,10 @@ JSON：`email`（非空字符串，缺少 → `email 必填`，非法 → `email
   都是本地合成常量，不是任何真实系统的凭据。
 - 场景、代码、判分器为本题原创；授权覆盖 AI 模型训练与评测并允许改写加工；许可全文见根目录 `LICENSE`
   （MIT，版权人 `vivo21`）。第三方依赖许可证见 `SOURCES.md`。
-- 偏差：竞标范围写的可选 Node 版本为 22.23.4，本机实测为 v24.12.0（只用于可选 Playwright 旧管理页冒烟，
-  32 例判分全部为 Python）；旧库表名 `auth_tokens` 在报告中键名为 `tokens`；`sqlite3` 旧库不进 git，由 `seed.py` 重建。
-- 独立复核记录见 `REVIEW.md`（独立会话复核，非人工签字）；人工复核/外部签字未伪造。
+- 偏差与规模：旧库表名 `auth_tokens` 在报告中键名为 `tokens`；`sqlite3` 旧库与 `legacy_tokens.json` 不进 git，由 `seed.py` 重建；
+  新工程源文件 31 个（alt-ref 因不含 `serializers.py` 为 30），旧工程 20 个，参考解分支共 58 个源文件（≥竞标写的 36）。
+  Node 22.23.4 为官方 win-x64 二进制，仅用于可选 Playwright 旧管理页冒烟（`evidence/auth_playwright.txt`）；32 例判分全部是 Python。
+- 独立复核：第 1 轮独立 AI 复核（非人工签字）判 fail 并给出 2 high / 2 medium / 4 low；本轮已修复并纳入原 32 例
+  （见 `REVIEW.md` 与 `evidence/review/`）。第 1 轮发现与修复：迁移坏父行级联（`missing_parent_*` 逐条记录、不崩溃）、
+  跨服务登出共享撤销表、A5/M6/K3/K4/K8 补强、502 的 `X-Served-By` 收口为 `old|new`、伪数字 422、性能采样抗抖动、
+  文档与 MANIFEST 刷新。第 2 轮复审结论见 `REVIEW.md`。人工复核/外部签字未伪造。

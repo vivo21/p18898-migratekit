@@ -1,13 +1,13 @@
 diff --git a/migratekit/new_django/tickets/authlib.py b/migratekit/new_django/tickets/authlib.py
-index 889ffce..5220c73 100644
+index b95724a..098b6c5 100644
 --- a/migratekit/new_django/tickets/authlib.py
 +++ b/migratekit/new_django/tickets/authlib.py
-@@ -57,7 +57,11 @@ def make_django_hash(password):
+@@ -56,7 +56,11 @@ def revoke_jti(jti):
  
  
  def upgrade_if_needed(user, raw_password):
--    """基线缺陷：登录成功后不升级旧 Werkzeug 哈希（A3 不通过），仍返回 False。"""
-+    """旧密码哈希首次登录成功后透明升级为 Django PBKDF2；返回是否升级。"""
+-    """基线缺陷：登录成功后不升级旧 Werkzeug 哈希（A3 不通过）。"""
++    """旧 Werkzeug 哈希首次登录成功后透明升级为 Django PBKDF2；返回是否升级。"""
 +    if user.password_hash.startswith("pbkdf2:sha256:"):
 +        user.password_hash = make_django_hash(raw_password)
 +        user.save(update_fields=["password_hash"])
@@ -16,20 +16,18 @@ index 889ffce..5220c73 100644
  
  
 diff --git a/migratekit/new_django/tickets/migration.py b/migratekit/new_django/tickets/migration.py
-index 075b3c1..5cb8b6d 100644
+index 7a79c3f..4c1e8b5 100644
 --- a/migratekit/new_django/tickets/migration.py
 +++ b/migratekit/new_django/tickets/migration.py
-@@ -103,7 +103,9 @@ def migrate_legacy(legacy_path):
-         tok_rows.append((r["jti"], r["customer_id"], r["kind"], issued, expires, revoked))
+@@ -11,7 +11,7 @@ from django.db import connection, transaction
+ from .parsing import fmt_utc, parse_amount_cents, parse_legacy_time
  
-     with transaction.atomic():
--        # 基线缺陷：不做清理/重建（二次执行会因主键冲突失败），M6 不通过。
-+        with connection.cursor() as cur:
-+            cur.execute("TRUNCATE TABLE tickets_comment, tickets_ticket, tickets_token, "
-+                        "tickets_customer RESTART IDENTITY CASCADE")
-         with connection.cursor() as cur:
-             cur.executemany(
-                 "INSERT INTO tickets_customer (id, code, name, email, role, tier, credit_cents, "
+ TABLES = ("customers", "tickets", "comments", "tokens")
+-DO_TRUNCATE = False
++DO_TRUNCATE = True
+ DROP_DELETED_COMMENTS = False
+ OVERRIDE_COMMENT_SEQ = False
+ 
 diff --git a/migratekit/new_django/tickets/serializers.py b/migratekit/new_django/tickets/serializers.py
 deleted file mode 100644
 index 77e8395..0000000
@@ -107,10 +105,10 @@ index 77e8395..0000000
 -            "open_ticket_count", "created_at", "recent_tickets",
 -        ]
 diff --git a/migratekit/new_django/tickets/views.py b/migratekit/new_django/tickets/views.py
-index 99a4f1d..a9c0d33 100644
+index 3780973..8bf7d59 100644
 --- a/migratekit/new_django/tickets/views.py
 +++ b/migratekit/new_django/tickets/views.py
-@@ -1,28 +1,19 @@
+@@ -1,28 +1,20 @@
 -"""参考解（solution-ref）：DRF APIView + Serializer 渲染；认证/健康/登录/登出为轻量函数视图。"""
 +"""第二套正确实现（alt-ref）：纯 Django 手写 JSON 视图（不使用 DRF Serializer / APIView）。
 +
@@ -122,8 +120,9 @@ index 99a4f1d..a9c0d33 100644
 -from rest_framework.views import APIView
  
  from . import api_common as C
- from .authlib import issue_token, upgrade_if_needed, verify_password
+ from .authlib import issue_token, revoke_jti, upgrade_if_needed, verify_password
  from .exceptions import err, json_response, read_json_object, validation
++from .health import HEALTH_PAYLOAD
  from .models import Comment, Customer, Ticket, Token
  from .parsing import now_utc
 -from .serializers import (
@@ -146,7 +145,7 @@ index 99a4f1d..a9c0d33 100644
  
  
  def _next_id(table):
-@@ -31,11 +22,17 @@ def _next_id(table):
+@@ -31,11 +23,17 @@ def _next_id(table):
          return cur.fetchone()[0]
  
  
@@ -169,7 +168,7 @@ index 99a4f1d..a9c0d33 100644
          page, size, e = C.parse_page(request)
          if e:
              return e
-@@ -49,43 +46,32 @@ class TicketCollectionView(BaseAPIView):
+@@ -49,43 +47,32 @@ class TicketCollectionView(BaseAPIView):
          qs = qs.order_by("-created_at", "-id")
          total = qs.count()
          items = list(qs[(page - 1) * size: page * size])
@@ -239,7 +238,7 @@ index 99a4f1d..a9c0d33 100644
          user, _payload, e = C.authenticate(request)
          if e:
              return e
-@@ -95,15 +81,17 @@ class TicketDetailView(BaseAPIView):
+@@ -95,15 +82,17 @@ class TicketDetailView(BaseAPIView):
          include_deleted = inc == "true"
          if include_deleted and user.role not in C.STAFF:
              return err(403, "forbidden", "无权执行此操作")
@@ -264,7 +263,7 @@ index 99a4f1d..a9c0d33 100644
          data, e = read_json_object(request)
          if e:
              return e
-@@ -122,43 +110,40 @@ class TicketDetailView(BaseAPIView):
+@@ -122,43 +111,40 @@ class TicketDetailView(BaseAPIView):
              fields.append("priority")
          t.updated_at = now_utc()
          t.save(update_fields=fields)
@@ -340,7 +339,7 @@ index 99a4f1d..a9c0d33 100644
          if not Ticket.objects.filter(id=ticket_id, is_deleted=False).exists():
              return err(404, "not_found", "工单不存在")
          page, size, e = C.parse_page(request)
-@@ -167,88 +152,81 @@ class TicketCommentsView(BaseAPIView):
+@@ -167,88 +153,81 @@ class TicketCommentsView(BaseAPIView):
          qs = Comment.objects.select_related("author").filter(ticket_id=ticket_id, is_deleted=False).order_by("created_at", "id")
          total = qs.count()
          items = list(qs[(page - 1) * size: page * size])
@@ -484,7 +483,7 @@ index 99a4f1d..a9c0d33 100644
 -    # 基线缺陷：健康检查尚未接线（P1 契约自检与 P3 不通过）。
 -    return err(503, "unavailable", "服务未就绪")
 +        return _method_not_allowed()
-+    return json_response({"status": "ok", "service": "ticketkit", "version": "1.0"})
++    return json_response(HEALTH_PAYLOAD)
  
  
  def login(request):
@@ -494,7 +493,7 @@ index 99a4f1d..a9c0d33 100644
      data, e = read_json_object(request)
      if e:
          return e
-@@ -266,18 +244,9 @@ def login(request):
+@@ -266,19 +245,10 @@ def login(request):
  
  def logout(request):
      if request.method != "POST":
@@ -504,6 +503,7 @@ index 99a4f1d..a9c0d33 100644
      if e:
          return e
      Token.objects.filter(jti=payload["jti"], revoked_at__isnull=True).update(revoked_at=now_utc())
+     revoke_jti(payload["jti"])
      return json_response({"ok": True})
 -
 -
