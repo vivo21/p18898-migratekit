@@ -82,8 +82,8 @@ def test_g3_dual_write_both_sides_consistent():
     assert gw.status == 200 and gw.header("X-Served-By") == "new"
     assert tools.compare_normalized(tools.normalize_resp(gw), tools.normalize_resp(new)) == []
     # 双写工单两侧详情仍一致
-    old_t = harness.get("/api/tickets/12009", token=token, port=harness.OLD_PORT)
-    new_t = harness.get("/api/tickets/12009", token=token, port=harness.NEW_PORT)
+    old_t = harness.get("/api/tickets/12007", token=token, port=harness.OLD_PORT)
+    new_t = harness.get("/api/tickets/12007", token=token, port=harness.NEW_PORT)
     assert old_t.status == new_t.status == 200
     assert tools.compare_normalized(tools.normalize_resp(old_t), tools.normalize_resp(new_t)) == []
     harness.set_gray({"default": "old", "routes": {}})

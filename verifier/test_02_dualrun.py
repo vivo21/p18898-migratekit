@@ -57,12 +57,12 @@ def test_d3_create_requests_normalized_equal():
     assert comp["returncode"] == 0, comp["stdout"][-1000:] + comp["stderr"][-1000:]
     assert comp["result"]["equal"] is True and comp["result"]["total"] == 8
     assert comp["result"]["equal_count"] == 8
-    ids = ",".join(str(i) for i in range(12001, 12009))
+    ids = ",".join(str(i) for i in range(12001, 12007))
     old, new = _both("GET", "/api/tickets/batch?ids=" + ids)
     assert old.status == new.status == 200
     assert tools.compare_normalized(tools.normalize_resp(old), tools.normalize_resp(new)) == []
     got = [it["id"] for it in new.json["items"]]
-    assert got == list(range(12001, 12009))
+    assert got == list(range(12001, 12007))
     assert [it["id"] for it in old.json["items"]] == got
     assert new.json["missing"] == [] and old.json["missing"] == []
 

@@ -21,6 +21,7 @@ LEGACY_DIR = ROOT / "migratekit" / "legacy_flask"
 LEGACY_DB = LEGACY_DIR / "legacy.sqlite3"
 TOKENS_FILE = LEGACY_DIR / "legacy_tokens.json"
 GRAY_CONFIG = ROOT / "var" / "gray.json"
+REVOKED_FILE = ROOT / "var" / "revoked_jti.txt"
 CLOCK = "2026-12-30T00:00:00Z"
 
 OLD_PORT = 9001
@@ -56,6 +57,7 @@ def db_env():
         "MIGRATEKIT_NEW_BASE": NEW_BASE,
         "MIGRATEKIT_GATEWAY_PORT": str(GATEWAY_PORT),
         "MIGRATEKIT_GRAY_CONFIG": str(GRAY_CONFIG),
+        "TICKETKIT_REVOKED_FILE": str(REVOKED_FILE),
         "PYTHONPATH": str(ROOT),
         "PYTHONIOENCODING": "utf-8",
     })
@@ -189,6 +191,8 @@ def setup():
     django_migrate()
     STATE["first_report"] = run_migrate_legacy()
     (ROOT / "var").mkdir(exist_ok=True)
+    if REVOKED_FILE.exists():
+        REVOKED_FILE.unlink()
     set_gray({"default": "old", "routes": {}})
     start_services()
 

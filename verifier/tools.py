@@ -18,16 +18,17 @@ CST = timezone(timedelta(hours=8))
 
 # 9 个基准端点（buyer：逐端点新旧 P95 比 <= 1.2；不能用查询条数替代）
 BENCH_ENDPOINTS = [
-    {"name": "GET /api/health", "method": "GET", "path": "/api/health"},
+    {"name": "GET /api/health", "method": "GET", "path": "/api/health", "iterations": 250},
     {"name": "GET /api/tickets", "method": "GET", "path": "/api/tickets?page=1&page_size=20"},
-    {"name": "GET /api/tickets/{id}", "method": "GET", "path": "/api/tickets/1"},
-    {"name": "GET /api/tickets/batch", "method": "GET", "path": "/api/tickets/batch?ids=1,2,3,4,5"},
-    {"name": "GET /api/tickets/{id}/comments", "method": "GET", "path": "/api/tickets/1/comments?page=1&page_size=20"},
+    {"name": "GET /api/tickets/{id}", "method": "GET", "path": "/api/tickets/1", "iterations": 250},
+    {"name": "GET /api/tickets/batch", "method": "GET", "path": "/api/tickets/batch?ids=1,2,3,4,5", "iterations": 250},
+    {"name": "GET /api/tickets/{id}/comments", "method": "GET",
+     "path": "/api/tickets/1/comments?page=1&page_size=20", "iterations": 250},
     {"name": "GET /api/customers", "method": "GET", "path": "/api/customers?page=1&page_size=20"},
-    {"name": "GET /api/customers/{id}", "method": "GET", "path": "/api/customers/11"},
+    {"name": "GET /api/customers/{id}", "method": "GET", "path": "/api/customers/11", "iterations": 250},
     {"name": "GET /api/stats/overview", "method": "GET", "path": "/api/stats/overview"},
     {"name": "PATCH /api/tickets/{id}", "method": "PATCH", "path": "/api/tickets/1",
-     "body": {"priority": "normal"}},
+     "body": {"priority": "normal"}, "iterations": 250},
 ]
 
 
@@ -181,8 +182,9 @@ def bench_one(base, ep, token, warmup=20, iterations=100):
 def bench_all(old_base, new_base, token, warmup=20, iterations=100, endpoints=None):
     results = []
     for ep in (endpoints or BENCH_ENDPOINTS):
-        old = bench_one(old_base, ep, token, warmup, iterations)
-        new = bench_one(new_base, ep, token, warmup, iterations)
+        iters = int(ep.get("iterations", iterations))
+        old = bench_one(old_base, ep, token, warmup, iters)
+        new = bench_one(new_base, ep, token, warmup, iters)
         ratio = new["p95_ms"] / old["p95_ms"] if old["p95_ms"] > 0 else float("inf")
         results.append({"name": ep["name"], "method": ep["method"], "path": ep["path"],
                         "old": old, "new": new, "ratio": round(ratio, 4)})
