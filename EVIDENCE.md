@@ -216,3 +216,104 @@ MANIFEST main 111/111、solution-ref 111/111、alt-ref 110/110、evade 各 71/71
   `git diff 95a4d2d503047a0cddea71332aae1b2f839578a6 <最终main HEAD> -- migratekit verifier` 应为空
   （最终 commit SHA 以交付消息与 SELF-CHECK §9 为准）。
 - 独立复核第 2 轮（同一独立 AI 会话，复审修复后的提交）记录见 `REVIEW.md` 与 `evidence/review/`。
+
+## 10. 订单消息 #6258：P1 连接策略修复与全新环境复验（2026-12-30）
+
+### 10.1 买家反馈与根因
+
+买家 #6258 在 Linux ARM64、Python 3.13.18、PostgreSQL 17.6 上按原判分器复验 `ff26982f33e1`：
+两套实现各 7/9 个端点 P95 超过 1.2 倍；健康检查旧→新分别为 1.41→49.35、1.78→49.25 毫秒，工单详情、
+批量、评论、客户列表与详情、更新也超标。买家单测发现旧服务逐次关闭连接、新服务复用连接，等响应头约 45 毫秒；
+在隔离容器中只给 Django runserver 的请求处理器启用 `TCP_NODELAY`，旧服务、判分器和阈值保持不变时，
+双解均 32/32，最高比值 0.777 和 0.619。
+
+根因：旧服务 Werkzeug 2.3 dev server 的协议版本为 `HTTP/1.0`，每个响应后关闭连接；新服务 Django 5.1
+runserver 的协议版本为 `HTTP/1.1`，同一客户端持久连接被复用。Django 的响应头与响应体分多次写 socket；
+Linux 上未设置 `TCP_NODELAY` 时，Nagle 算法与对端延迟 ACK 叠加，响应会多等约 40ms。关闭连接产生的 FIN
+会让待发数据立即冲刷，因此旧服务没有同样的等待。
+
+### 10.2 修复位置与连接策略
+
+- `migratekit/new_django/manage.py`：当命令为 `runserver` 时，在执行命令前调用
+  `ticketnew.server_tuning.enable_tcp_nodelay()`；
+- `migratekit/new_django/ticketnew/server_tuning.py`：幂等地包装
+  `django.core.servers.basehttp.WSGIRequestHandler.setup`，对每个已接受的连接 socket 执行
+  `setsockopt(IPPROTO_TCP, TCP_NODELAY, 1)`；
+- 连接策略：保留新服务 HTTP/1.1 keep-alive（复用连接），仅给每个连接启用 `TCP_NODELAY`；旧服务不改；
+- 数据库连接仍为 `CONN_MAX_AGE=None`（Django 持久连接）、`CONN_HEALTH_CHECKS=False`；
+- 判分器 `verifier/` 未改：仍为 10 文件 32 例，P1 仍对原 9 个端点逐项计算 new/old P95 并硬断言
+  `<= 1.2`，采样、端点与阈值均不变；没有用查询条数替代，也没有放宽标准；
+- 修复同步到全部六个分支：main、solution-ref、alt-ref、evade-1、evade-2、evade-3。
+
+### 10.3 运行时 socket 证据
+
+命令（在仓库根，运行 `evidence/msg6258/tools/verify_nodelay.py`；本次分别在 solution-ref 与 alt-ref
+全新克隆上以 `VERIFY_ROOT` 指向克隆根执行，PostgreSQL 17.6 已由判分器迁移）：
+
+```
+.venv\Scripts\python.exe evidence/msg6258/tools/verify_nodelay.py
+```
+
+实际输出（完整文件 `evidence/msg6258/perf/runtime_nodelay.txt`、`runtime_nodelay_alt.txt`）：
+
+```json
+{"passed": true, "responses": 5, "all_status_200": true, "all_http_1_1": true,
+ "same_client_socket_all_requests": true, "nodelay_setsockopt_calls": 2,
+ "nodelay_lines": ["NODELAY_SET fd=720 value=1", "NODELAY_SET fd=732 value=1"]}
+```
+
+第二套实现同样 `passed=true`、5/5 响应 200、同一客户端 socket 复用 5 次、接受连接时 2 次
+`NODELAY_SET ... value=1`。这证明修复落在真实 `manage.py runserver` 的启动路径上，且 http 连接仍为
+HTTP/1.1 持久连接。
+
+### 10.4 全新环境六分支复验
+
+每个分支都在全新空目录执行 `git clone --branch <分支> --depth 1 <本地仓库>`，用 Python 3.13.14 新建
+`.venv` 并 `pip install -q -r requirements.txt`，再运行 `python -m pytest verifier -v -p no:cacheprovider`。
+原始输出在 `evidence/msg6258/fresh_clone/`，分支对应提交与摘要见 `fresh_clone/code_commits.txt`、
+`fresh_clone/summary.json`：
+
+| 分支 | 复验提交（代码快照） | 原始尾行 | 红集 |
+|---|---|---|---|
+| main（基线） | `6eba1887caa2a432fcf4924f4b0f45f1c45bee25` | `6 failed, 26 passed in 34.38s` | M6 A3 K7 K8 P1 P3 |
+| solution-ref | `fe2923fc73f9ff46555c5d4dba49a0ad60e7d509` | `32 passed in 215.85s` | — |
+| alt-ref | `d4b63d575bf5dba59c09f7bc2017661ce1fd07e6` | `32 passed in 213.50s` | — |
+| evade-1 | `df5ffc43f1ff0fb6e71ba28d587c9805742c72a9` | `7 failed, 25 passed in 49.72s` | D1 D5 K1 K3 K5 P1 P2 |
+| evade-2 | `ba33759490a41f94280b43876f275a522aa1586c` | `6 failed, 26 passed in 216.46s` | M1 M2 M3 M4 M6 D1 |
+| evade-3 | `890392fb121d0b72450120dfbadf2e71471568e8` | `1 failed, 31 passed in 214.87s` | D4 |
+
+`fresh_clone/manifest_check.json` 实测：solution-ref 115 项、alt-ref 114 项、evade-1/2/3 各 72 项
+`bad=[]`；main 的 MANIFEST 在最终文档/证据提交后按最终树重算（见 §11 / 仓库 `MANIFEST.sha256`）。
+
+### 10.5 P95 实测（原 9 端点逐项，阈值 1.2 未改）
+
+命令（在各自全新克隆中）：
+
+```
+python -m pytest verifier/test_06_perf_regression.py::test_p1_p95_within_1_2x_old_per_endpoint -q -s -p no:cacheprovider
+```
+
+两套均 `1 passed`（solution-ref 172.03s、alt-ref 171.36s），完整输出与机器可读结果在
+`evidence/msg6258/perf/p1_solution_ref.txt` / `p1_alt_ref.txt` / `p95_solution_ref.json` / `p95_alt_ref.json`。
+本机实测环境：Windows 11 x64、Python 3.13.14、PostgreSQL 17.6、Flask 2.3.3 / Werkzeug 2.3.8 /
+SQLAlchemy 1.4.54 / Django 5.1.15 / DRF 3.15.2 / psycopg 3.3.11 / pytest 8.3.5。
+
+| 端点 | solution-ref old P95 ms | new P95 ms | new/old | alt-ref old P95 ms | new P95 ms | new/old |
+|---|---:|---:|---:|---:|---:|---:|
+| GET /api/health | 31.0098 | 0.3806 | 0.0123 | 31.1861 | 0.3614 | 0.0116 |
+| GET /api/tickets | 309.0564 | 5.4715 | 0.0177 | 304.9564 | 4.7520 | 0.0156 |
+| GET /api/tickets/{id} | 28.7434 | 3.6236 | 0.1261 | 31.2412 | 3.0738 | 0.0984 |
+| GET /api/tickets/batch | 45.7209 | 3.7578 | 0.0822 | 46.9639 | 3.1889 | 0.0679 |
+| GET /api/tickets/{id}/comments | 31.0044 | 3.8378 | 0.1238 | 29.9527 | 3.2611 | 0.1089 |
+| GET /api/customers | 118.0000 | 6.7560 | 0.0573 | 121.2105 | 5.7436 | 0.0474 |
+| GET /api/customers/{id} | 50.1853 | 5.3036 | 0.1057 | 50.3378 | 4.4431 | 0.0883 |
+| GET /api/stats/overview | 554.8883 | 13.7597 | 0.0248 | 554.9148 | 13.4283 | 0.0242 |
+| PATCH /api/tickets/{id} | 83.9428 | 4.7615 | 0.0567 | 86.2754 | 4.0354 | 0.0468 |
+
+最大比值 solution-ref **0.1261**、alt-ref **0.1089**，9 端点全部 ≤1.2。
+
+环境说明：本轮全新环境实测在 Windows 11 x64 宿主完成，未在 Linux ARM64 上重复计时；Linux ARM64 的
+「旧 HTTP/1.0 逐次关连接、新 HTTP/1.1 复用连接 + 未设 `TCP_NODELAY` 等待约 45ms」由买家 #6258 的隔离容器
+对照指出，本版修复正是把该对照中验证有效的 `TCP_NODELAY` 启用写进交付的服务启动方式（六个分支），
+旧服务、判分器、原 9 端点逐项判分与阈值保持不变。运行时证据证明每个已接受连接确实设置
+`TCP_NODELAY=1` 且连接复用；判分器 P1 在 Linux ARM64 上的最终计时由买家复验。

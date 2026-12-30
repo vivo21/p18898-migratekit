@@ -9,7 +9,7 @@
 一道完整的「重构迁移」题包，包含：
 
 - `migratekit/legacy_flask/`：旧 Flask 2.3 + SQLAlchemy 1.4 + SQLite 工单系统（20 个源文件，含确定性 seed；12 个业务接口的契约参考实现 + 旧管理页）；
-- `migratekit/new_django/`：Django 5.1 + DRF 3.15 + PostgreSQL 17 新工程（31 源文件；半成品基线，5 处缺陷 → 6 个用例红）；
+- `migratekit/new_django/`：Django 5.1 + DRF 3.15 + PostgreSQL 17 新工程（32 源文件；半成品基线，5 处缺陷 → 6 个用例红；含 runserver 连接调优 `ticketnew/server_tuning.py`）；
 - `migratekit/legacy_flask/seed.py`：`SEED=20261227` 生成 800/12000/40000/600 与 6 条令牌；
 - `migratekit/golden/requests.json`：60 条双跑请求夹具 + 可选 Playwright 旧管理页冒烟；
 - `migratekit/comparer/dualrun.py`：逐字段归一化双跑比对器（含 `--compare-files` 差异辨别）；
@@ -18,6 +18,7 @@
 - `alt/fix.patch`：第二套正确实现（纯 Django 手写 JSON 视图，不用 DRF Serializer）；
 - `verifier/`：10 个文件、32 个用例，纯 pytest + 真实 HTTP + psycopg 直查，不 import 被测模块；
 - `evidence/`：六分支原始 pytest 输出、迁移逐表对平 JSON、9 端点 P95 JSON、Playwright 证据；
+  `evidence/msg6258/` 为订单消息 #6258 修复后的全新克隆六分支输出、双解 P95 实测与运行时 socket 证据；
 - `TASK.md`（唯一契约）、`trajectory.md`（3 轮）、`SOURCES.md`、`EVIDENCE.md`、`SELF-CHECK.md`、`MANIFEST.sha256`。
 
 ## 分支
@@ -49,6 +50,10 @@ git apply alt/fix.patch
   SQLAlchemy 1.4.54 / pytest 8.3.5 / tzdata 2026.6。
 - PostgreSQL **17.6** 在 `127.0.0.1:5433` 运行（本地口令 `clawhunt123`，合成环境常量），库名 `migratekit`。
 - 判分端口：旧 9001 / 新 8216 / 网关 8217；运行前需空闲。
+- 连接策略：旧服务 Werkzeug 为 HTTP/1.0（每响应后关闭连接）；新服务 Django runserver 为 HTTP/1.1 keep-alive
+  （复用持久连接），`manage.py runserver` 启动前通过 `ticketnew/server_tuning.py` 对每个已接受连接设置
+  `TCP_NODELAY=1`，避免 Linux Nagle + 延迟 ACK 造成的约 40ms 响应等待。判分器仍按原 9 端点逐项比较
+  new/old P95 并断言 `<=1.2`，端点、采样与阈值未变。
 
 ## 一键判分
 
@@ -103,7 +108,19 @@ python -m pytest verifier/test_06_perf_regression.py::test_p1_p95_within_1_2x_ol
 - `evidence/migration/reconcile_solution_ref.json` / `reconcile_alt_ref.json`：逐表行数、主键集合、
   软删集合、金额求和、时间逐行差异、例外列表（`[]`）、两次执行报告一致与全表指纹一致；
 - `evidence/perf/p95_solution_ref.json` / `p95_alt_ref.json`：9 端点 old/new P95、比值；
+- `evidence/msg6258/perf/p95_solution_ref.json` / `p95_alt_ref.json`：连接策略修复后的 9 端点 P95 实测；
+- `evidence/msg6258/perf/runtime_nodelay.txt`：真实 `manage.py runserver` 接受连接时设置 `TCP_NODELAY` 的运行时记录；
+- `evidence/msg6258/fresh_clone/`：全新空目录 clone + 全新 venv 的六分支完整 pytest 输出与本轮克隆摘要；
 - `evidence/screenshots/` + `evidence/auth_playwright.txt`：旧管理页真实浏览器登录；
 - `evidence/versions.txt`：Python / 依赖 / PostgreSQL / Node 实测版本。
 
 详细命令、原始输出与复验方式见 `EVIDENCE.md`；竞标承诺逐条对照见 `SELF-CHECK.md`。
+
+## 订单消息 #6258 修订
+
+- P1 性能：修复放在交付的服务启动方式（`migratekit/new_django/manage.py` →
+  `ticketnew/server_tuning.py`），六个分支同步；原 9 端点逐项 P95 判分、阈值与三反例定义保持不变。
+- 全量复验：全新环境 clone 后 solution-ref / alt-ref 均 32 passed，基线 6 failed / 26 passed，
+  evade-1/2/3 保持 7 / 6 / 1 项失败；P95 实测见 `EVIDENCE.md` 与 `evidence/msg6258/`。
+- AC3 独立工程师设计复核：两轮独立 AI 复核已完成，但真人独立工程师对修订版的设计复核仍需由工程师完成；
+  仓库如实记录为待人工复核，不把 AI 复核冒充人工复核。拿到脱敏角色、日期、范围、发现与结论后补入 `REVIEW.md`。
