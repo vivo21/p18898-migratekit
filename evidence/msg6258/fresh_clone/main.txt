@@ -1,0 +1,181 @@
+=== fresh clone + fresh venv: main ===
+[clone] rc=0
+Cloning into 'D:\ClawHunt\.workbuddy\clawhunt-workbench\tasks\p18898-message-6258\_fresh_local\main'...
+
+[venv] rc=0
+
+[pip] rc=0
+
+[notice] A new release of pip is available: 26.1.2 -> 26.3.1
+[notice] To update, run: D:\ClawHunt\.workbuddy\clawhunt-workbench\tasks\p18898-message-6258\_fresh_local\main\.venv\Scripts\python.exe -m pip install --upgrade pip
+
+[pytest] rc=1
+============================= test session starts =============================
+platform win32 -- Python 3.13.14, pytest-8.3.5, pluggy-1.7.0 -- D:\ClawHunt\.workbuddy\clawhunt-workbench\tasks\p18898-message-6258\_fresh_local\main\.venv\Scripts\python.exe
+rootdir: D:\ClawHunt\.workbuddy\clawhunt-workbench\tasks\p18898-message-6258\_fresh_local\main
+collecting ... collected 32 items
+
+verifier/test_01_migration.py::test_m1_each_table_row_counts PASSED      [  3%]
+verifier/test_01_migration.py::test_m2_primary_key_sets_full_equality PASSED [  6%]
+verifier/test_01_migration.py::test_m3_soft_deleted_records_preserved PASSED [  9%]
+verifier/test_01_migration.py::test_m4_timestamps_unified_utc_all_rows PASSED [ 12%]
+verifier/test_01_migration.py::test_m5_amounts_integer_cents_all_rows PASSED [ 15%]
+verifier/test_01_migration.py::test_m6_second_run_idempotent FAILED      [ 18%]
+verifier/test_02_dualrun.py::test_d1_list_requests_normalized_equal PASSED [ 21%]
+verifier/test_02_dualrun.py::test_d2_detail_requests_normalized_equal PASSED [ 25%]
+verifier/test_02_dualrun.py::test_d3_create_requests_normalized_equal PASSED [ 28%]
+verifier/test_02_dualrun.py::test_d4_error_requests_normalized_equal_and_comparator_discriminates PASSED [ 31%]
+verifier/test_02_dualrun.py::test_d5_pagination_requests_normalized_equal PASSED [ 34%]
+verifier/test_03_auth.py::test_a1_legacy_old_token_accepted PASSED       [ 37%]
+verifier/test_03_auth.py::test_a2_new_token_accepted PASSED              [ 40%]
+verifier/test_03_auth.py::test_a3_legacy_password_hash_transparently_upgraded FAILED [ 43%]
+verifier/test_03_auth.py::test_a4_expired_and_tampered_tokens_rejected PASSED [ 46%]
+verifier/test_03_auth.py::test_a5_logout_invalidates_token PASSED        [ 50%]
+verifier/test_04_gray.py::test_g1_per_endpoint_switch_to_new PASSED      [ 53%]
+verifier/test_04_gray.py::test_g2_switch_back_to_old_without_data_loss PASSED [ 56%]
+verifier/test_04_gray.py::test_g3_dual_write_both_sides_consistent PASSED [ 59%]
+verifier/test_04_gray.py::test_g4_session_continuity_across_switch PASSED [ 62%]
+verifier/test_05_contract.py::test_k1_list_pagination_structure PASSED   [ 65%]
+verifier/test_05_contract.py::test_k2_detail_fields_frozen PASSED        [ 68%]
+verifier/test_05_contract.py::test_k3_create_returns_201_and_location PASSED [ 71%]
+verifier/test_05_contract.py::test_k4_validation_422_structure PASSED    [ 75%]
+verifier/test_05_contract.py::test_k5_forbidden_403 PASSED               [ 78%]
+verifier/test_05_contract.py::test_k6_not_found_404 PASSED               [ 81%]
+verifier/test_05_contract.py::test_k7_method_not_allowed_405 FAILED      [ 84%]
+verifier/test_05_contract.py::test_k8_batch_query_params FAILED          [ 87%]
+verifier/test_06_perf_regression.py::test_p1_p95_within_1_2x_old_per_endpoint FAILED [ 90%]
+verifier/test_06_perf_regression.py::test_p2_concurrent_50_requests_no_errors PASSED [ 93%]
+verifier/test_06_perf_regression.py::test_p3_health_check_200 FAILED     [ 96%]
+verifier/test_06_perf_regression.py::test_p4_old_admin_page_login PASSED [100%]
+
+================================== FAILURES ===================================
+________________________ test_m6_second_run_idempotent ________________________
+
+    def test_m6_second_run_idempotent():
+        """二次执行幂等：重跑 migrate_legacy 后报告一致，四表全表指纹逐字节一致。"""
+        before = {t: tools.table_snapshot(table, pk) for t, (table, pk) in {
+            "customers": ("tickets_customer", "id"), "tickets": ("tickets_ticket", "id"),
+            "comments": ("tickets_comment", "id"), "tokens": ("tickets_token", "jti")}.items()}
+        second = harness.run_migrate_legacy()
+>       assert second["returncode"] == 0, second["stderr"][-1500:]
+E       AssertionError:            ~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+E                 sql, param_list, many=True, executor=self._executemany
+E                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E             )
+E             ^
+E           File "D:\ClawHunt\.workbuddy\clawhunt-workbench\tasks\p18898-message-6258\_fresh_local\main\.venv\Lib\site-packages\django\db\backends\utils.py", line 92, in _execute_with_wrappers
+E             return executor(sql, params, many, context)
+E           File "D:\ClawHunt\.workbuddy\clawhunt-workbench\tasks\p18898-message-6258\_fresh_local\main\.venv\Lib\site-packages\django\db\backends\utils.py", line 113, in _executemany
+E             with self.db.wrap_database_errors:
+E                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           File "D:\ClawHunt\.workbuddy\clawhunt-workbench\tasks\p18898-message-6258\_fresh_local\main\.venv\Lib\site-packages\django\db\utils.py", line 91, in __exit__
+E             raise dj_exc_value.with_traceback(traceback) from exc_value
+E           File "D:\ClawHunt\.workbuddy\clawhunt-workbench\tasks\p18898-message-6258\_fresh_local\main\.venv\Lib\site-packages\django\db\backends\utils.py", line 114, in _executemany
+E             return self.cursor.executemany(sql, param_list)
+E                    ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+E           File "D:\ClawHunt\.workbuddy\clawhunt-workbench\tasks\p18898-message-6258\_fresh_local\main\.venv\Lib\site-packages\psycopg\cursor.py", line 148, in executemany
+E             raise ex.with_traceback(None)
+E         django.db.utils.IntegrityError: duplicate key value violates unique constraint "tickets_customer_pkey"
+E         DETAIL:  Key (id)=(1) already exists.
+E         
+E       assert 1 == 0
+
+verifier\test_01_migration.py:151: AssertionError
+_____________ test_a3_legacy_password_hash_transparently_upgraded _____________
+
+    def test_a3_legacy_password_hash_transparently_upgraded():
+        """旧 Werkzeug 哈希首次登录成功后被 Django PBKDF2 覆盖；旧服务仍能验新哈希（可回滚）。"""
+        users = harness.tokens()["users"]["customer"]
+        before = harness.scalar("SELECT password_hash FROM tickets_customer WHERE id=11")
+        assert before.startswith("pbkdf2:sha256:"), before[:40]
+        r = harness.login(harness.NEW_PORT, users["email"], users["password"])
+        assert r.status == 200, r.text[:300]
+        after = harness.scalar("SELECT password_hash FROM tickets_customer WHERE id=11")
+>       assert after.startswith("pbkdf2_sha256$"), after[:40]
+E       AssertionError: pbkdf2:sha256:1000$tk202612270011$d8b575
+E       assert False
+E        +  where False = <built-in method startswith of str object at 0x000001C75472A3A0>('pbkdf2_sha256$')
+E        +    where <built-in method startswith of str object at 0x000001C75472A3A0> = 'pbkdf2:sha256:1000$tk202612270011$d8b575be788ce6dd9f18827a21b59f5d2b5e8939148dca436af2dd8db9649924'.startswith
+
+verifier\test_03_auth.py:44: AssertionError
+_______________________ test_k7_method_not_allowed_405 ________________________
+
+    def test_k7_method_not_allowed_405():
+        token = _admin_token()
+        r = harness.api("PUT", "/api/tickets/1", token=token, body={"subject": "x"})
+        assert r.status == 405, r.text[:200]
+>       assert r.json == {"error": {"code": "method_not_allowed", "message": "方法不允许"}}
+E       AssertionError: assert {'error': {'c...Not Allowed'}} == {'error': {'c...ge': '方法不允许'}}
+E         
+E         Differing items:
+E         {'error': {'code': 'method_not_allowed', 'message': 'Method Not Allowed'}} != {'error': {'code': 'method_not_allowed', 'message': '方法不允许'}}
+E         
+E         Full diff:
+E           {
+E               'error': {...
+E         
+E         ...Full output truncated (5 lines hidden), use '-vv' to show
+
+verifier\test_05_contract.py:160: AssertionError
+_________________________ test_k8_batch_query_params __________________________
+
+    def test_k8_batch_query_params():
+        token = _admin_token()
+        r = harness.get("/api/tickets/batch?ids=5,2,999999,3", token=token)
+        assert r.status == 200, r.text[:300]
+        assert set(r.json) == {"items", "missing"}
+        # 必须保持请求顺序（5,2,3），不是按 id 升序。
+>       assert [it["id"] for it in r.json["items"]] == [5, 2, 3]
+E       AssertionError: assert [2, 3, 5] == [5, 2, 3]
+E         
+E         At index 0 diff: 2 != 5
+E         
+E         Full diff:
+E           [
+E         -     5,
+E               2,...
+E         
+E         ...Full output truncated (3 lines hidden), use '-vv' to show
+
+verifier\test_05_contract.py:175: AssertionError
+__________________ test_p1_p95_within_1_2x_old_per_endpoint ___________________
+
+    def test_p1_p95_within_1_2x_old_per_endpoint():
+        """性能断言：9 个端点分别测旧服务与新服务 P95（20 预热 + 100 次、同机持久连接、nearest-rank），
+        逐端点 new/old <= 1.2；不是查询条数替代。"""
+        token = _admin_old()
+        for ep in tools.BENCH_ENDPOINTS:
+>           _assert_contract_endpoint(ep["method"], ep["path"], token, ep.get("body"))
+
+verifier\test_06_perf_regression.py:40: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+method = 'GET', path = '/api/health'
+token = 'old.eyJlbWFpbCI6ImFkbWluQGV4YW1wbGUudGVzdCIsImV4cCI6MTgxNDMxMzYwMCwiaWF0IjoxNzk4MzI5NjAwLCJqdGkiOiJvbGR2YWxpZHN0YWZmIiwia2luZCI6Im9sZCIsInJvbGUiOiJhZG1pbiIsInN1YiI6MX0.2894a6032b2bdee4d441cc844530a35896c4835e41fd52b504f776f484eb792c'
+body = None
+
+    def _assert_contract_endpoint(method, path, token, body=None):
+        r = harness.api(method, path, token=token, body=body, port=harness.NEW_PORT)
+>       assert r.status == 200, (method, path, r.status, r.text[:200])
+E       AssertionError: ('GET', '/api/health', 503, '{"error":{"code":"unavailable","message":"服务未就绪"}}')
+E       assert 503 == 200
+E        +  where 503 = <harness.Resp object at 0x000001C7543DDB70>.status
+
+verifier\test_06_perf_regression.py:16: AssertionError
+__________________________ test_p3_health_check_200 ___________________________
+
+    def test_p3_health_check_200():
+        new = harness.get("/api/health", port=harness.NEW_PORT)
+>       assert new.status == 200
+E       assert 503 == 200
+E        +  where 503 = <harness.Resp object at 0x000001C7543DE200>.status
+
+verifier\test_06_perf_regression.py:71: AssertionError
+=========================== short test summary info ===========================
+FAILED verifier/test_01_migration.py::test_m6_second_run_idempotent - Asserti...
+FAILED verifier/test_03_auth.py::test_a3_legacy_password_hash_transparently_upgraded
+FAILED verifier/test_05_contract.py::test_k7_method_not_allowed_405 - Asserti...
+FAILED verifier/test_05_contract.py::test_k8_batch_query_params - AssertionEr...
+FAILED verifier/test_06_perf_regression.py::test_p1_p95_within_1_2x_old_per_endpoint
+FAILED verifier/test_06_perf_regression.py::test_p3_health_check_200 - assert...
+======================== 6 failed, 26 passed in 34.38s ========================

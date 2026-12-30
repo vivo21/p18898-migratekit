@@ -1,0 +1,43 @@
+{
+  "main": {
+    "manifest_exists": true,
+    "checked": 114,
+    "bad": [
+      {
+        "path": "migratekit/new_django/manage.py",
+        "reason": "hash_mismatch"
+      }
+    ],
+    "ok": false
+  },
+  "solution-ref": {
+    "manifest_exists": true,
+    "checked": 115,
+    "bad": [],
+    "ok": true
+  },
+  "alt-ref": {
+    "manifest_exists": true,
+    "checked": 114,
+    "bad": [],
+    "ok": true
+  },
+  "evade-1": {
+    "manifest_exists": true,
+    "checked": 72,
+    "bad": [],
+    "ok": true
+  },
+  "evade-2": {
+    "manifest_exists": true,
+    "checked": 72,
+    "bad": [],
+    "ok": true
+  },
+  "evade-3": {
+    "manifest_exists": true,
+    "checked": 72,
+    "bad": [],
+    "ok": true
+  }
+}

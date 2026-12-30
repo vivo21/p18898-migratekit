@@ -48,6 +48,16 @@
   - 旧服务 `python migratekit/legacy_flask/run.py`（或在该目录 `flask --app app run --port 9001`）→ 9001；
   - 新服务 `python manage.py runserver 127.0.0.1:8216 --noreload`（工作目录 `migratekit/new_django/`）→ 8216；
   - 灰度网关 `python -m migratekit.gateway.app`（工作目录仓库根）→ 8217。
+- 连接策略（启动方式已内置，性能契约的一部分）：
+  - 旧服务 Werkzeug 2.3 dev server 的协议版本是 `HTTP/1.0`，每个响应后关闭连接；
+  - 新服务 Django 5.1 runserver 的协议版本是 `HTTP/1.1`，同一客户端持久连接被复用；
+  - 新服务启动入口 `migratekit/new_django/manage.py` 在 `runserver` 前调用
+    `ticketnew.server_tuning.enable_tcp_nodelay()`，在 `WSGIRequestHandler.setup()` 中对每个已接受连接
+    设置 `TCP_NODELAY=1`。Django 的响应头与响应体分多次写 socket；在 Linux 上若未设置 `TCP_NODELAY`，
+    会与对端延迟 ACK 叠加产生约 40ms 等待。保留 HTTP/1.1 keep-alive、消除分段等待；
+  - 数据库连接为 `CONN_MAX_AGE=None`（Django 持久连接）、`CONN_HEALTH_CHECKS=False`，与 HTTP 连接策略相互独立；
+  - 判分器 `verifier/tools.py::bench_all` 对每个服务复用 HTTP/1.1 持久连接并逐端点比较 P95，
+    原 9 端点与 `<=1.2` 阈值保持不变。
 - 判分流程（`verifier/harness.py` 自动执行）：
   1. 重建 `migratekit` 库；
   2. 运行 `migratekit/legacy_flask/seed.py` 重新生成旧 SQLite 与 `legacy_tokens.json`；
@@ -308,6 +318,11 @@ JSON：`email`（非空字符串，缺少 → `email 必填`，非法 → `email
   `PATCH /api/tickets/{id}` 采用 5 轮独立样本 ×（10 预热 + 40 次），取 5 轮 P95 的中位数以抑制单次系统抖动。
   记录的原始文件含 old/new 的 status、p50/p95/mean/min/max、轮次 P95（PATCH）与逐端点比值。
 - 硬性断言：**每个端点 new_p95 / old_p95 ≤ 1.2**；不是查询条数，也不能用查询条数替代。
+- 连接策略与判分口径：旧服务 `HTTP/1.0` 每响应关闭，新服务 `HTTP/1.1` keep-alive 复用连接；
+  新服务启动时对每个已接受连接设置 `TCP_NODELAY=1`（`ticketnew/server_tuning.py`，由 `manage.py runserver`
+  启动路径调用），避免 Linux Nagle + 延迟 ACK 让响应头/响应体的分段写出多等约 40ms。
+  判分器仍按上面 9 个端点逐项测 new/old P95 比值并逐项断言 `<=1.2`，端点、采样与阈值都不变；
+  连接策略属于交付服务启动方式，不能用降低判分标准、放宽阈值或改成查询条数来替代。
 - 性能/回归组另含：50 并发（独立连接、真实线程）请求全部 200 且分页结构正确、健康检查 200、
   旧管理页 `/admin` → 表单登录 → `/admin/dashboard` 200 且含“旧管理后台 / 工单”。
 
@@ -347,7 +362,9 @@ JSON：`email`（非空字符串，缺少 → `email 必填`，非法 → `email
    SOURCES.md、EVIDENCE.md、SELF-CHECK.md、MANIFEST.sha256。
 2. **环境独立启动稳定复现**：`verifier/run.sh` 一键重建库、起三服务、跑 32 例；`.venv` 按 `requirements.txt` 可重建。
 3. **verifier 独立设计**：覆盖功能、迁移、认证、双跑、灰度、性能与回归，含正确性、P95 性能与并发；
-   P95 断言写进判分器，不拿查询条数替代。
+   P95 断言写进判分器，不拿查询条数替代。两轮独立 AI 复核属于技术复核，不等于独立工程师设计复核；
+   AC3 要求的独立工程师设计复核需由真人工程师对修订版提交完成，脱敏角色、日期、范围、发现与结论见
+   `REVIEW.md` 的 AC3 状态说明（未取得前如实标记为待完成，不伪造人工复核）。
 4. **区分度**：基线与三类规避样本不通过；两套机制不同的正确实现均 32/32 且 60 条夹具响应逐字段一致。
 5. **来源与授权**：SOURCES.md 列许可证、合成数据与授权范围；LICENSE 为 MIT（版权人 vivo21）。
 
@@ -371,11 +388,17 @@ JSON：`email`（非空字符串，缺少 → `email 必填`，非法 → `email
 - 场景、代码、判分器为本题原创；授权覆盖 AI 模型训练与评测并允许改写加工；许可全文见根目录 `LICENSE`
   （MIT，版权人 `vivo21`）。第三方依赖许可证见 `SOURCES.md`。
 - 偏差与规模：旧库表名 `auth_tokens` 在报告中键名为 `tokens`；`sqlite3` 旧库与 `legacy_tokens.json` 不进 git，由 `seed.py` 重建；
-  新工程源文件 31 个（alt-ref 因不含 `serializers.py` 为 30），旧工程 20 个，参考解分支共 58 个源文件（≥竞标写的 36）。
+  新工程源文件 32 个（alt-ref 因不含 `serializers.py` 为 31），旧工程 20 个，参考解分支共 59 个源文件（≥竞标写的 36）。
   Node 22.23.4 为官方 win-x64 二进制，仅用于可选 Playwright 旧管理页冒烟（`evidence/auth_playwright.txt`）；32 例判分全部是 Python。
 - 独立复核：第 1 轮独立 AI 复核（非人工签字）判 fail 并给出 2 high / 2 medium / 4 low；本轮已修复并纳入原 32 例
   （见 `REVIEW.md` 与 `evidence/review/`）。第 1 轮发现与修复：迁移坏父行级联（`missing_parent_*` 逐条记录、不崩溃）、
   跨服务登出共享撤销表、A5/M6/K3/K4/K8 补强、502 的 `X-Served-By` 收口为 `old|new`、伪数字 422、性能采样抗抖动、
   文档与 MANIFEST 刷新。第 2 轮复审结论：**pass**（独立 AI 会话复跑 main 6F/26P、solution-ref/alt-ref 32P、
   evade-1/2/3 红集一致、P1 重跑通过、自建 10 组 115/115 检查通过、8 项缺陷全部关闭；详见 `REVIEW.md`）。
-  人工复核/外部签字未伪造。
+  独立工程师设计复核（AC3）：截至订单消息 #6258，两轮独立 AI 复核已完成，但真人独立工程师对修订版提交的
+  设计复核尚未取得；该项需要真人工程师完成，AI 不以自审冒充，状态如实记为待人工复核。
+- 订单消息 #6258 的 P1 连接策略修复：新服务启动入口 `manage.py` 在 `runserver` 前调用
+  `ticketnew.server_tuning.enable_tcp_nodelay()`，对每个已接受连接设置 `TCP_NODELAY=1`；保留 Django
+  runserver 的 HTTP/1.1 keep-alive，旧服务、判分器、原 9 端点逐项判分与 `<=1.2` 阈值均未改动。
+  六个分支（main、solution-ref、alt-ref、evade-1、evade-2、evade-3）同步该修复；全新环境双解、三反例、
+  P95 实测与运行时 socket 证据见 `EVIDENCE.md`。
