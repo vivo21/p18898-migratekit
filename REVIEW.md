@@ -90,3 +90,22 @@
 - 未调用 ClawHunt API，未读取 `平台凭证文件（本机路径省略）`，未打印 token。
 - 结论基于我的匿名克隆、实际命令、原始输出和本轮自建用例；没有把提交方 SELF-CHECK/证据文档或旧 StockLoop review 当作通过替代。
 - 本报告仅对 `c04d59f` 及上述代码快照有效，不自动覆盖未来提交。详细逐项记录见 `REVIEW-round2.md`，机器可读结果见 `review-round2.json`。
+
+## 7. 订单消息 #6258：P1 连接策略修复与 AC3 状态（2026-12-30）
+
+- **P1 连接策略修复（交付的服务启动方式）**：买家在 Linux ARM64、Python 3.13.18、PostgreSQL 17.6 上复验
+  `ff26982f33e1` 时，两套实现各有 7/9 个端点 P95 超过 1.2 倍；根因是旧服务 Werkzeug dev server 为
+  HTTP/1.0（每个响应后关闭连接），新服务 Django runserver 为 HTTP/1.1 keep-alive（复用连接），而 Django
+  响应头/响应体分多次写 socket，在 Linux 上未设置 `TCP_NODELAY` 时 Nagle 与对端延迟 ACK 叠加产生约 45ms 等待。
+  本次在交付的新服务启动入口 `migratekit/new_django/manage.py` 中，于 `runserver` 前调用
+  `ticketnew.server_tuning.enable_tcp_nodelay()`，在 `WSGIRequestHandler.setup()` 中对每个已接受连接设置
+  `TCP_NODELAY=1`；保留 HTTP/1.1 keep-alive。旧服务、判分器断言、原 9 端点逐项判分和 `<=1.2` 阈值均未改动。
+  修复已同步到 main、solution-ref、alt-ref、evade-1、evade-2、evade-3 六个分支；全新环境复验与 P95 实测见
+  `EVIDENCE.md` §10 与 `evidence/msg6258/`。
+- **两轮独立 AI 复核的适用范围**：本报告 §1–§6 的两轮复核针对修复前代码快照（`a78ec40`/`c04d59f` 等），
+  属于独立 AI 技术复核、不是人工签字，也不是对本次连接策略修订版的真人工程师设计复核。
+- **AC3 独立工程师设计复核状态：待完成（需真人独立工程师）。** 截至本消息，仍未取得非本交付作者的独立工程师
+  对修订版提交的设计复核意见。需要工程师复核的范围：`verifier/` 10 文件 32 例的独立设计（迁移 6、双跑 5、
+  认证 5、灰度 4、契约 8、性能回归 4），覆盖功能与回归、正确性检查、原 9 端点逐项 P95≤1.2 与 50 并发，
+  以及本次连接策略修复（`manage.py` + `ticketnew/server_tuning.py`）；交付脱敏角色、日期、范围、发现和结论。
+  在收到真人工程师书面意见前，本文件如实标记为待人工复核，不以 AI 自审或从前的 AI 复核冒充人工复核。

@@ -21,7 +21,7 @@
 
 | # | 竞标承诺原文要点 | 实际交付物/文件 | 测试/证据（实际运行） | 状态 |
 |---|---|---|---|---|
-| 1 | 工单系统从 Flask 与 SQLAlchemy 单体迁移到 Django 与 DRF | `TASK.md`；`migratekit/legacy_flask/`（Flask 2.3.3+SQLAlchemy 1.4.54+SQLite，20 源文件）；`migratekit/new_django/`（Django 5.1.15+DRF 3.15.2+PostgreSQL，**31 源文件**）；`trajectory.md`（3 轮） | 旧 9001/新 8216 实测；`evidence/runs/1~6_*.txt` | 已兑现 |
+| 1 | 工单系统从 Flask 与 SQLAlchemy 单体迁移到 Django 与 DRF | `TASK.md`；`migratekit/legacy_flask/`（Flask 2.3.3+SQLAlchemy 1.4.54+SQLite，20 源文件）；`migratekit/new_django/`（Django 5.1.15+DRF 3.15.2+PostgreSQL，**32 源文件**，含 `ticketnew/server_tuning.py`）；`trajectory.md`（3 轮） | 旧 9001/新 8216 实测；`evidence/runs/1~6_*.txt`；#6258 全新环境输出 `evidence/msg6258/fresh_clone/` | 已兑现 |
 | 2 | 技术栈/版本：Flask 2.3+SQLAlchemy 1.4+Django 5.1+DRF 3.15+PostgreSQL 17+pytest 8+Playwright | `requirements.txt` 固定版本；`evidence/versions.txt`；`migratekit/golden/admin_login_playwright.mjs` | Python 3.13.14、Flask 2.3.3、Werkzeug 2.3.8、SQLAlchemy 1.4.54、Django 5.1.15、DRF 3.15.2、psycopg 3.3.11、pytest 8.3.5、PostgreSQL 17.6、**Node 22.23.4**（官方 win-x64 二进制）；Playwright 冒烟 `evidence/auth_playwright.txt` + 2 图 | 已兑现 |
 | 3 | 12 个旧 HTTP 接口契约逐字段冻结 | `TASK.md` §4（12 个业务接口 + 2 认证接口，字段/状态码/错误结构/分页/排序/权限逐条） | K1–K8 两套实现 8/8；双跑 D1–D5 60 条夹具逐字段 equal | 已兑现 |
 | 4 | 契约 8 例：分页结构、详情字段、201+Location、422 结构、403、404、405、批量查询参数 | `verifier/test_05_contract.py` | solution-ref/alt-ref 8/8；基线 6/8（K7、K8 红）；K3 另含 PATCH/DELETE 成功路径，K4/K8 含伪数字 422 | 已兑现 |
@@ -33,8 +33,8 @@
 | 10 | 性能与回归 4 例：P95≤旧服务 1.2 倍、50 并发无错、健康检查 200、旧管理页可登录 | `test_06_perf_regression.py`、`verifier/tools.py` 9 端点基准；旧管理页 `admin_views.py`+模板 | P1–P4 两套实现 4/4；solution-ref 9 端点 new/old=0.0139–0.2142、alt-ref=0.0100–0.2503（全部≤1.2）；基线恰 P1/P3 红（2/4 通过）；Playwright `ok=true` + 2 图；50 并发 200 全过 | 已兑现 |
 | 11 | 性能断言纳入判分器，不能用查询条数替代 | `test_06_perf_regression.py::test_p1_p95_within_1_2x_old_per_endpoint` 直接断言 9 端点 `new/old≤1.2`；`TASK.md` §8 | P1 通过于 solution-ref/alt-ref；输出含 old/new p50/p95/mean/min/max、PATCH 5 轮 P95 与逐端点比值；基线/evade-1 在 P1 失败 | 已兑现 |
 | 12 | 三类规避：改字段名与分页结构、漏软删记录、只比状态码 | `evidence/evasion/evade-{1,2,3}.patch` 与分支 `evade-1/2/3` | 最终实测：evade-1 7 failed（D1 D5 K1 K3 K5 P1 P2）；evade-2 6 failed（M1 M2 M3 M4 M6 D1）；evade-3 1 failed（D4）；原始输出 `evidence/runs/4~6_*.txt` | 已兑现 |
-| 13 | 第二套正确实现（DRF Serializer 对照手写 JSON 视图），同跑 32 例全过且响应逐字段一致 | 分支 `solution-ref`（`serializers.py`+DRF APIView，31 源文件）、`alt-ref`（纯 Django 手写 JSON 视图，无 `serializers.py`，30 源文件）、`alt/fix.patch` | 两分支最终均 `32 passed`（246.89s / 241.60s）；60 条双跑夹具两套均 equal=true；`alt/fix.patch` 在 main `git apply --check` exit 0 | 已兑现 |
-| 14 | 参考解 36 源文件、新旧工程文件数、补丁 | `solution-ref` 分支：旧工程 20 + 新工程 31 + 网关/比对器/夹具 7 = **58 源文件**（≥36）；`solution/fix.patch`、`alt/fix.patch` | 两补丁在 main `git apply --check` exit 0；两分支实测 32/32；文件计数用 `git ls-tree` 核对 | 已兑现 |
+| 13 | 第二套正确实现（DRF Serializer 对照手写 JSON 视图），同跑 32 例全过且响应逐字段一致 | 分支 `solution-ref`（`serializers.py`+DRF APIView，32 源文件）、`alt-ref`（纯 Django 手写 JSON 视图，无 `serializers.py`，31 源文件）、`alt/fix.patch` | #6258 全新环境两分支均 `32 passed`（215.85s / 213.50s）；60 条双跑夹具两套均 equal=true；`alt/fix.patch` 在 main `git apply --check` exit 0 | 已兑现 |
+| 14 | 参考解 36 源文件、新旧工程文件数、补丁 | `solution-ref` 分支：旧工程 20 + 新工程 32 + 网关/比对器/夹具 7 = **59 源文件**（≥36）；`solution/fix.patch`、`alt/fix.patch` | 两补丁在 main `git apply --check` exit 0；两分支实测 32/32；文件计数用 `git ls-tree` 核对 | 已兑现 |
 | 15 | 数据：800 客户/12000 工单/40000 评论/600 软删，SEED=20261227，全合成 | `migratekit/legacy_flask/seed.py`（软删 50+200+350=600；6 令牌） | seed 输出 `{"seed":20261227,...,"soft_deleted":{"customers":50,"tickets":200,"comments":350},"tokens":6}`；迁移报告/对平 JSON 同数字 | 已兑现 |
 | 16 | 来源授权：SOURCES.md 列许可证（BSD/MIT）；数据授权覆盖训练与改写 | `SOURCES.md`、`LICENSE`（MIT，vivo21） | 依赖许可证表；`evidence/versions.txt`；代码/数据无真实个人信息、无有效凭证 | 已兑现 |
 | 17 | 证据：基线六组失败、参考解 32 例、迁移对平、旧 token、双跑零差异、P95 比值、规避、第二实现、sha256 自检 | `evidence/runs/1~6`、`evidence/migration/*`（含 exception_cascade）、`evidence/perf/*`、`evidence/clone/*`、`evidence/review/*`、`MANIFEST.sha256` | 基线 6 failed/26 passed（契约 2/8、迁移 1/6、认证 1/5、双跑 0/5、灰度 0/4、性能回归 2/4 失败）；solution-ref/alt-ref 32 passed；六分支输出与本文件一致；MANIFEST 全通过（计数见 §9） | 已兑现 |
@@ -45,11 +45,11 @@
 ## 2. 文件与规模（实测）
 
 - `main`：TASK.md、trajectory.md、README.md、SOURCES.md、EVIDENCE.md、SELF-CHECK.md、LICENSE、MANIFEST.sha256、
-  requirements.txt、.gitignore、.gitattributes、`migratekit/`（旧工程 20、新工程 31、gateway 3、comparer 2、golden 2）、
+  requirements.txt、.gitignore、.gitattributes、`migratekit/`（旧工程 20、新工程 32、gateway 3、comparer 2、golden 2）、
   `verifier/` 10、`solution/fix.patch`、`alt/fix.patch`、`evidence/`（runs 6、migration 7、perf 2、screenshots 2、
   tools/reconcile.py、evasion 3、clone 3、review 4、versions.txt、auth_playwright.txt、remote.txt、scan.txt）、`REVIEW.md`。
-- `solution-ref` = main 文档/证据/verifier + 完整参考解（新工程 31 源文件；总 58 源文件）；
-  `alt-ref` = 同上 + 手写 JSON 视图（无 serializers.py；新工程 30 源文件）。
+- `solution-ref` = main 文档/证据/verifier + 完整参考解（新工程 32 源文件；总 59 源文件）；
+  `alt-ref` = 同上 + 手写 JSON 视图（无 serializers.py；新工程 31 源文件）。
 - 反例分支 `evade-1/2/3` 由 `solution-ref` 单点改动而来；补丁见 `evidence/evasion/`。
 
 ## 3. 第 1 轮复核缺陷的修复清单（与 EVIDENCE §8 一致）
@@ -61,7 +61,7 @@
 5. low Unicode 伪数字参数 500 → ASCII 数字校验，K4/K8 断言 422；
 6. low 502 `X-Served-By=dual` 超出枚举 → 改为 `new`；
 7. low MANIFEST/快照 SHA/scan 计数陈旧 → 定稿重算回填（§9）；
-8. low 新工程源文件 26<30、Node v24≠22.23.4 → 新工程 31 源文件（alt 30）；Node 22.23.4 官方二进制重跑 Playwright。
+8. low 新工程源文件 26<30、Node v24≠22.23.4 → 新工程当时增至 31 源文件（alt 30），#6258 新增 `server_tuning.py` 后为 32（alt 31）；Node 22.23.4 官方二进制重跑 Playwright。
 
 ## 4. 自查闸门（SOP §4 对应项）
 
@@ -124,3 +124,34 @@
 - 复核快照之后的提交只增改文档/证据/复核记录/MANIFEST；代码/verifier/补丁树不变，
   `git diff 95a4d2d503047a0cddea71332aae1b2f839578a6 <最终main HEAD> -- migratekit verifier` 为空。
 - 最终 commit SHA（main 及六分支）以交付消息与 `message-result.json` 为准；本文件不重复写会随后续文档提交变化的 HEAD。
+
+## 10. 订单消息 #6258（2026-12-30）：P1 连接策略修复与 AC3 状态
+
+- **买家反馈**：Linux ARM64、Python 3.13.18、PostgreSQL 17.6 按原判分器跑 P1，两套实现各 7/9 个端点 P95
+  超过 1.2 倍（健康检查旧→新 1.41→49.35、1.78→49.25 ms；工单详情、批量、评论、客户列表/详情、更新也超标）。
+  旧服务逐次关闭连接、新服务复用连接，Django runserver 等响应头约 45ms；隔离容器中只给 Django runserver
+  请求处理器启用 `TCP_NODELAY` 则双解均 32/32（最高比值 0.777/0.619）。
+- **修复（交付的服务启动方式）**：`migratekit/new_django/manage.py` 在 `runserver` 前调用
+  `ticketnew/server_tuning.enable_tcp_nodelay()`；`ticketnew/server_tuning.py` 对每个已接受连接设置
+  `TCP_NODELAY=1`，保留 HTTP/1.1 keep-alive。旧服务、判分器、原 9 端点逐项判分与 `<=1.2` 阈值均未改。
+  修复已同步到 main、solution-ref、alt-ref、evade-1、evade-2、evade-3。
+- **全新环境六分支复验**（每个分支全新空目录 clone + 新建 Python 3.13.14 `.venv` + pip install；
+  原始输出 `evidence/msg6258/fresh_clone/`）：main（代码快照 `6eba188`）`6 failed, 26 passed in 34.38s`
+  （M6 A3 K7 K8 P1 P3）；solution-ref（`fe2923f`）`32 passed in 215.85s`；alt-ref（`d4b63d5`）
+  `32 passed in 213.50s`；evade-1（`df5ffc4`）`7 failed, 25 passed in 49.72s`（D1 D5 K1 K3 K5 P1 P2）；
+  evade-2（`ba33759`）`6 failed, 26 passed in 216.46s`（M1 M2 M3 M4 M6 D1）；evade-3（`890392f`）
+  `1 failed, 31 passed in 214.87s`（D4）。solution-ref/alt-ref/evade 的代码快照 MANIFEST 分别 115/114/72
+  项 `bad=[]`；main 的 MANIFEST 在最终树重算。
+- **P95 实测**（单独运行 P1，`evidence/msg6258/perf/`）：solution-ref 9 端点 new/old 最大 0.1261、
+  alt-ref 最大 0.1089，全部 ≤1.2（1 passed，172.03s / 171.36s）；端点值见 `EVIDENCE.md` §10.5。
+- **运行时 socket 证据**：`verify_nodelay.py` 在 solution-ref/alt-ref 全新克隆上均 `passed=true`、
+  5/5 响应 200、HTTP/1.1、同一客户端 socket 复用 5 次、接受连接时 `NODELAY_SET ... value=1` 2 次
+  （`evidence/msg6258/perf/runtime_nodelay*.txt`）。
+- **环境说明**：本轮全新环境计时在 Windows 11 x64 / Python 3.13.14 / PostgreSQL 17.6 完成，未在 Linux ARM64
+  重复计时；修复内容与买家隔离容器验证有效的 `TCP_NODELAY` 启用一致，Linux ARM64 的 P1 由买家复验。
+- **AC3 独立工程师设计复核：待完成（需真人独立工程师）**。两轮独立 AI 复核（`REVIEW.md` §1–§6）属于 AI
+  技术复核、不是人工签字，也不覆盖本次连接策略修订版。仍需非本交付作者的独立工程师对修订版提交做设计复核，
+  提供脱敏角色、日期、范围、发现与结论（范围见 `REVIEW.md` §7）；在取得前不伪造、不以 AI 自审冒充。
+- **最终状态**：本轮只按 #6258 反馈补充纠正版与证据，未 POST solution、未改变订单状态；平台 V1（5390）
+  仍指向旧题，正式返工/验收由买家决定。最终分支 HEAD 与代码快照对应关系以回复和 `message-result.json` 为准；
+  solution-ref/alt-ref 在代码快照之后的提交仅同步本轮文档与证据，`migratekit/` 与 `verifier/` 树不变。

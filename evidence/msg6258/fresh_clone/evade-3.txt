@@ -1,0 +1,94 @@
+=== fresh clone + fresh venv: evade-3 ===
+[clone] rc=0
+Cloning into 'D:\ClawHunt\.workbuddy\clawhunt-workbench\tasks\p18898-message-6258\_fresh_local\evade-3'...
+
+[venv] rc=0
+
+[pip] rc=0
+
+[notice] A new release of pip is available: 26.1.2 -> 26.3.1
+[notice] To update, run: D:\ClawHunt\.workbuddy\clawhunt-workbench\tasks\p18898-message-6258\_fresh_local\evade-3\.venv\Scripts\python.exe -m pip install --upgrade pip
+
+[pytest] rc=1
+============================= test session starts =============================
+platform win32 -- Python 3.13.14, pytest-8.3.5, pluggy-1.7.0 -- D:\ClawHunt\.workbuddy\clawhunt-workbench\tasks\p18898-message-6258\_fresh_local\evade-3\.venv\Scripts\python.exe
+rootdir: D:\ClawHunt\.workbuddy\clawhunt-workbench\tasks\p18898-message-6258\_fresh_local\evade-3
+collecting ... collected 32 items
+
+verifier/test_01_migration.py::test_m1_each_table_row_counts PASSED      [  3%]
+verifier/test_01_migration.py::test_m2_primary_key_sets_full_equality PASSED [  6%]
+verifier/test_01_migration.py::test_m3_soft_deleted_records_preserved PASSED [  9%]
+verifier/test_01_migration.py::test_m4_timestamps_unified_utc_all_rows PASSED [ 12%]
+verifier/test_01_migration.py::test_m5_amounts_integer_cents_all_rows PASSED [ 15%]
+verifier/test_01_migration.py::test_m6_second_run_idempotent PASSED      [ 18%]
+verifier/test_02_dualrun.py::test_d1_list_requests_normalized_equal PASSED [ 21%]
+verifier/test_02_dualrun.py::test_d2_detail_requests_normalized_equal PASSED [ 25%]
+verifier/test_02_dualrun.py::test_d3_create_requests_normalized_equal PASSED [ 28%]
+verifier/test_02_dualrun.py::test_d4_error_requests_normalized_equal_and_comparator_discriminates FAILED [ 31%]
+verifier/test_02_dualrun.py::test_d5_pagination_requests_normalized_equal PASSED [ 34%]
+verifier/test_03_auth.py::test_a1_legacy_old_token_accepted PASSED       [ 37%]
+verifier/test_03_auth.py::test_a2_new_token_accepted PASSED              [ 40%]
+verifier/test_03_auth.py::test_a3_legacy_password_hash_transparently_upgraded PASSED [ 43%]
+verifier/test_03_auth.py::test_a4_expired_and_tampered_tokens_rejected PASSED [ 46%]
+verifier/test_03_auth.py::test_a5_logout_invalidates_token PASSED        [ 50%]
+verifier/test_04_gray.py::test_g1_per_endpoint_switch_to_new PASSED      [ 53%]
+verifier/test_04_gray.py::test_g2_switch_back_to_old_without_data_loss PASSED [ 56%]
+verifier/test_04_gray.py::test_g3_dual_write_both_sides_consistent PASSED [ 59%]
+verifier/test_04_gray.py::test_g4_session_continuity_across_switch PASSED [ 62%]
+verifier/test_05_contract.py::test_k1_list_pagination_structure PASSED   [ 65%]
+verifier/test_05_contract.py::test_k2_detail_fields_frozen PASSED        [ 68%]
+verifier/test_05_contract.py::test_k3_create_returns_201_and_location PASSED [ 71%]
+verifier/test_05_contract.py::test_k4_validation_422_structure PASSED    [ 75%]
+verifier/test_05_contract.py::test_k5_forbidden_403 PASSED               [ 78%]
+verifier/test_05_contract.py::test_k6_not_found_404 PASSED               [ 81%]
+verifier/test_05_contract.py::test_k7_method_not_allowed_405 PASSED      [ 84%]
+verifier/test_05_contract.py::test_k8_batch_query_params PASSED          [ 87%]
+verifier/test_06_perf_regression.py::test_p1_p95_within_1_2x_old_per_endpoint PASSED [ 90%]
+verifier/test_06_perf_regression.py::test_p2_concurrent_50_requests_no_errors PASSED [ 93%]
+verifier/test_06_perf_regression.py::test_p3_health_check_200 PASSED     [ 96%]
+verifier/test_06_perf_regression.py::test_p4_old_admin_page_login PASSED [100%]
+
+================================== FAILURES ===================================
+____ test_d4_error_requests_normalized_equal_and_comparator_discriminates _____
+
+tmp_path = WindowsPath('C:/Users/Hzj/AppData/Local/Temp/pytest-of-Hzj/pytest-1252/test_d4_error_requests_normali0')
+
+    def test_d4_error_requests_normalized_equal_and_comparator_discriminates(tmp_path):
+        """错误类：16 条夹具一致；独立比对 404/422/403；比对器必须能发现“同状态、异字段”的差异。"""
+        comp = tools.run_comparator("error")
+        assert comp["returncode"] == 0, comp["stdout"][-1000:] + comp["stderr"][-1000:]
+        assert comp["result"]["equal"] is True and comp["result"]["total"] == 16
+        assert comp["result"]["equal_count"] == 16
+        old, new = _both("GET", "/api/tickets/999999")
+        assert old.status == new.status == 404
+        assert tools.compare_normalized(tools.normalize_resp(old), tools.normalize_resp(new)) == []
+        old, new = _both("POST", "/api/tickets", body={"customer_id": 11, "description": "x",
+                                                       "priority": "normal", "amount_cents": 1})
+        assert old.status == new.status == 422
+        assert tools.compare_normalized(tools.normalize_resp(old), tools.normalize_resp(new)) == []
+        assert set(new.json["error"]) == {"code", "message", "fields"}
+        assert new.json["error"]["fields"]["subject"] == "subject 必填"
+        old, new = _both("GET", "/api/customers", token=harness.tokens()["tokens"]["customer_old"])
+        assert old.status == new.status == 403
+        assert tools.compare_normalized(tools.normalize_resp(old), tools.normalize_resp(new)) == []
+    
+        # 反例注入：状态码相同，仅响应体某字段不同；比对器必须报 DIFF 并 exit 1。
+        a = tmp_path / "old.json"
+        b = tmp_path / "new.json"
+        a.write_text(json.dumps({"status": 200, "body": {"items": [{"id": 1, "subject": "旧"}]}}, ensure_ascii=False),
+                     encoding="utf-8")
+        b.write_text(json.dumps({"status": 200, "body": {"items": [{"id": 1, "subject": "新"}]}}, ensure_ascii=False),
+                     encoding="utf-8")
+        proc = subprocess.run([sys.executable, "-m", "migratekit.comparer.dualrun", "--compare-files", str(a), str(b),
+                               "--strict"], cwd=str(harness.ROOT), env=harness.db_env(), capture_output=True,
+                              text=True, encoding="utf-8", errors="replace", timeout=60)
+>       assert proc.returncode != 0, "比对器只比状态码会漏掉字段差异：" + proc.stdout
+E       AssertionError: 比对器只比状态码会漏掉字段差异：{"equal": true, "diffs": []}
+E         
+E       assert 0 != 0
+E        +  where 0 = CompletedProcess(args=['D:\\ClawHunt\\.workbuddy\\clawhunt-workbench\\tasks\\p18898-message-6258\\_fresh_local\\evade-3\\.venv\\Scripts\\python.exe', '-m', 'migratekit.comparer.dualrun', '--compare-files', 'C:\\Users\\Hzj\\AppData\\Local\\Temp\\pytest-of-Hzj\\pytest-1252\\test_d4_error_requests_normali0\\old.json', 'C:\\Users\\Hzj\\AppData\\Local\\Temp\\pytest-of-Hzj\\pytest-1252\\test_d4_error_requests_normali0\\new.json', '--strict'], returncode=0, stdout='{"equal": true, "diffs": []}\n', stderr='').returncode
+
+verifier\test_02_dualrun.py:99: AssertionError
+=========================== short test summary info ===========================
+FAILED verifier/test_02_dualrun.py::test_d4_error_requests_normalized_equal_and_comparator_discriminates
+================== 1 failed, 31 passed in 214.87s (0:03:34) ===================

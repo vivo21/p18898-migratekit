@@ -1,0 +1,62 @@
+{
+  "main": {
+    "pytest_rc": 1,
+    "tail": [
+      "FAILED verifier/test_06_perf_regression.py::test_p1_p95_within_1_2x_old_per_endpoint",
+      "FAILED verifier/test_06_perf_regression.py::test_p3_health_check_200 - assert...",
+      "======================== 6 failed, 26 passed in 34.38s ========================"
+    ],
+    "seconds": 60.2,
+    "log": "fresh_clone/main.txt"
+  },
+  "solution-ref": {
+    "pytest_rc": 0,
+    "tail": [
+      "verifier/test_06_perf_regression.py::test_p3_health_check_200 PASSED     [ 96%]",
+      "verifier/test_06_perf_regression.py::test_p4_old_admin_page_login PASSED [100%]",
+      "======================= 32 passed in 215.85s (0:03:35) ========================"
+    ],
+    "seconds": 237.3,
+    "log": "fresh_clone/solution-ref.txt"
+  },
+  "alt-ref": {
+    "pytest_rc": 0,
+    "tail": [
+      "verifier/test_06_perf_regression.py::test_p3_health_check_200 PASSED     [ 96%]",
+      "verifier/test_06_perf_regression.py::test_p4_old_admin_page_login PASSED [100%]",
+      "======================= 32 passed in 213.50s (0:03:33) ========================"
+    ],
+    "seconds": 234.4,
+    "log": "fresh_clone/alt-ref.txt"
+  },
+  "evade-1": {
+    "pytest_rc": 1,
+    "tail": [
+      "FAILED verifier/test_06_perf_regression.py::test_p1_p95_within_1_2x_old_per_endpoint",
+      "FAILED verifier/test_06_perf_regression.py::test_p2_concurrent_50_requests_no_errors",
+      "======================== 7 failed, 25 passed in 49.72s ========================"
+    ],
+    "seconds": 70.5,
+    "log": "fresh_clone/evade-1.txt"
+  },
+  "evade-2": {
+    "pytest_rc": 1,
+    "tail": [
+      "FAILED verifier/test_01_migration.py::test_m6_second_run_idempotent - Asserti...",
+      "FAILED verifier/test_02_dualrun.py::test_d1_list_requests_normalized_equal - ...",
+      "================== 6 failed, 26 passed in 216.46s (0:03:36) ==================="
+    ],
+    "seconds": 237.6,
+    "log": "fresh_clone/evade-2.txt"
+  },
+  "evade-3": {
+    "pytest_rc": 1,
+    "tail": [
+      "=========================== short test summary info ===========================",
+      "FAILED verifier/test_02_dualrun.py::test_d4_error_requests_normalized_equal_and_comparator_discriminates",
+      "================== 1 failed, 31 passed in 214.87s (0:03:34) ==================="
+    ],
+    "seconds": 235.5,
+    "log": "fresh_clone/evade-3.txt"
+  }
+}

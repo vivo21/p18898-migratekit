@@ -1,0 +1,18 @@
+﻿NODELAY_VERIFY {"passed": true, "responses": 5, "all_status_200": true, "all_http_1_1": true, "same_client_socket_all_requests": true, "nodelay_setsockopt_calls": 2, "nodelay_lines": ["NODELAY_SET fd=728 value=1", "NODELAY_SET fd=720 value=1"], "first_response": {"i": 0, "status": 200, "http_version": 11, "client_sock_fd": 360, "body": "{\"status\":\"ok\",\"service\":\"ticketkit\",\"version\":\"1.0\"}"}}
+--- server stdout ---
+Performing system checks...
+
+System check identified no issues (0 silenced).
+December 30, 2026 - 10:01:13
+Django version 5.1.15, using settings 'ticketnew.settings'
+Starting development server at http://127.0.0.1:8216/
+Quit the server with CTRL-BREAK.
+
+NODELAY_SET fd=728 value=1
+NODELAY_SET fd=720 value=1
+[30/Dec/2026 10:01:14] "GET /api/health HTTP/1.1" 200 53
+[30/Dec/2026 10:01:14] "GET /api/health HTTP/1.1" 200 53
+[30/Dec/2026 10:01:14] "GET /api/health HTTP/1.1" 200 53
+[30/Dec/2026 10:01:14] "GET /api/health HTTP/1.1" 200 53
+[30/Dec/2026 10:01:14] "GET /api/health HTTP/1.1" 200 53
+
